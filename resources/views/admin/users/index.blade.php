@@ -1,4 +1,4 @@
-@extends('admin.layouts.admin')
+@extends('admin.layouts.app')
 
 @section('title', 'Manajemen User')
 
@@ -33,8 +33,16 @@
                 <tr class="hover:bg-gray-50 transition duration-150">
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="flex items-center">
-                            <div class="flex-shrink-0 h-10 w-10 bg-blue-500 rounded-full flex items-center justify-center">
-                                <span class="text-white font-semibold text-sm">{{ substr($user->name, 0, 1) }}</span>
+                            <div class="relative">
+                                <img src="{{ $user->avatar_url }}" 
+                                     alt="{{ $user->name }}" 
+                                     class="w-10 h-10 rounded-full object-cover border border-gray-200"
+                                     onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=6b7280&color=fff&size=100'">
+                                @if($user->is_verified)
+                                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full flex items-center justify-center">
+                                    <i class="fas fa-check text-white text-xs"></i>
+                                </div>
+                                @endif
                             </div>
                             <div class="ml-4">
                                 <div class="text-sm font-medium text-gray-900">{{ $user->name }}</div>
@@ -44,14 +52,18 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
                         <div class="text-sm text-gray-900">{{ $user->email }}</div>
-                        @if($user->email_verified_at)
-                            <span class="text-xs text-green-600">✓ Terverifikasi</span>
-                        @else
-                            <span class="text-xs text-yellow-600">Belum verifikasi</span>
-                        @endif
+                     @if($user->is_verified)
+    <span class="text-xs text-green-600">
+        <i class="fas fa-check-circle mr-1"></i>Terverifikasi
+    </span>
+@else
+    <span class="text-xs text-yellow-600">
+        <i class="fas fa-clock mr-1"></i>Belum terverifikasi
+    </span>
+@endif
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="inline-flex px-3 py-1 text-xs font-semibold rounded-full 
+                        <span class="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full 
                             {{ $user->role == 'admin' ? 'bg-red-100 text-red-800 border border-red-200' : 
                                ($user->role == 'mitra' ? 'bg-yellow-100 text-yellow-800 border border-yellow-200' : 
                                'bg-green-100 text-green-800 border border-green-200') }}">
@@ -69,7 +81,7 @@
                                     @csrf
                                     <button type="submit" 
                                             class="bg-green-500 hover:bg-green-600 text-white p-2 rounded transition duration-200"
-                                            onclick="return confirmAction('Naikkan user ini menjadi Mitra?')" 
+                                            onclick="return confirm('Naikkan user ini menjadi Mitra?')" 
                                             title="Jadikan Mitra">
                                         <i class="fas fa-user-tie"></i>
                                     </button>
@@ -78,7 +90,7 @@
                                     @csrf
                                     <button type="submit" 
                                             class="bg-purple-500 hover:bg-purple-600 text-white p-2 rounded transition duration-200"
-                                            onclick="return confirmAction('Jadikan user ini sebagai Admin?')" 
+                                            onclick="return confirm('Jadikan user ini sebagai Admin?')" 
                                             title="Jadikan Admin">
                                         <i class="fas fa-crown"></i>
                                     </button>
@@ -90,7 +102,7 @@
                                     @csrf
                                     <button type="submit" 
                                             class="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded transition duration-200"
-                                            onclick="return confirmAction('Turunkan mitra ini menjadi User?')" 
+                                            onclick="return confirm('Turunkan mitra ini menjadi User?')" 
                                             title="Turunkan ke User">
                                         <i class="fas fa-user"></i>
                                     </button>
@@ -102,7 +114,7 @@
                                     @csrf
                                     <button type="submit" 
                                             class="bg-red-500 hover:bg-red-600 text-white p-2 rounded transition duration-200"
-                                            onclick="return confirmAction('Turunkan admin ini menjadi User?')" 
+                                            onclick="return confirm('Turunkan admin ini menjadi User?')" 
                                             title="Hapus Role Admin">
                                         <i class="fas fa-user-minus"></i>
                                     </button>
@@ -123,7 +135,7 @@
                                     @method('DELETE')
                                     <button type="submit" 
                                             class="bg-red-500 hover:bg-red-600 text-white p-2 rounded transition duration-200"
-                                            onclick="return confirmAction('Hapus user ini?')" 
+                                            onclick="return confirm('Hapus user ini?')" 
                                             title="Hapus">
                                         <i class="fas fa-trash"></i>
                                     </button>
@@ -148,4 +160,11 @@
     </a>
 </div>
 @endif
+
+<!-- Tambahkan script untuk confirm action -->
+<script>
+function confirmAction(message) {
+    return confirm(message || 'Apakah Anda yakin?');
+}
+</script>
 @endsection

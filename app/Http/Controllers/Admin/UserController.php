@@ -1,20 +1,114 @@
 <?php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\MitraRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 
 class UserController extends Controller
 {
-    public function index()
+    /**
+     * Menampilkan semua user (halaman Kelola User)
+     */
+    public function index(Request $request)
     {
-        $users = User::withCount(['competitions', 'registrations'])
-                    ->latest()
-                    ->get();
+        $query = User::withCount(['competitions', 'registrations']);
+        
+        // Filter berdasarkan role
+        if ($request->has('role') && $request->role != 'all') {
+            $query->where('role', $request->role);
+        }
+        
+        // Filter berdasarkan search
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+        
+        $users = $query->latest()->paginate(15);
+        
         return view('admin.users.index', compact('users'));
+    }
+
+    /**
+     * Menampilkan halaman khusus untuk review mitra requests
+     */
+    public function pendingMitraRequests(Request $request)
+    {
+        // Query khusus untuk mitra requests pending
+        $query = User::whereHas('mitraRequest', function($query) {
+            $query->where('status', 'pending');
+        })->with('mitraRequest');
+        
+        // Filter search (jika ada)
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhereHas('mitraRequest', function($q2) use ($search) {
+                      $q2->where('organization_name', 'like', "%{$search}%");
+                  });
+            });
+        }
+        
+        $users = $query->latest()->paginate(10);
+        $pendingCount = MitraRequest::where('status', 'pending')->count();
+        
+        return view('admin.mitra-requests.index', compact('users', 'pendingCount'));
+    }
+
+    /**
+     * Approve mitra request (dari halaman review mitra)
+     */
+    public function approveMitraRequest($id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Update user role
+        $user->update([
+            'role' => 'mitra',
+            'organization' => $user->mitraRequest->organization_name ?? 'Organization'
+        ]);
+
+        // Update mitra request status
+        if ($user->mitraRequest) {
+            $user->mitraRequest->update([
+                'status' => 'approved',
+                'processed_by' => auth()->id(),
+                'processed_at' => now()
+            ]);
+        }
+
+        return redirect()->route('admin.mitra-requests.pending')
+            ->with('success', 'User ' . $user->name . ' berhasil diupgrade menjadi mitra!');
+    }
+
+    /**
+     * Reject mitra request (dari halaman review mitra)
+     */
+    public function rejectMitraRequest($id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Update mitra request status
+        if ($user->mitraRequest) {
+            $user->mitraRequest->update([
+                'status' => 'rejected',
+                'processed_by' => auth()->id(),
+                'processed_at' => now()
+            ]);
+        }
+
+        return redirect()->route('admin.mitra-requests.pending')
+            ->with('success', 'Permintaan mitra dari ' . $user->name . ' telah ditolak!');
     }
 
     public function create()
@@ -95,46 +189,37 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'User berhasil diupdate!');
     }
 
- public function upgradeToMitra($id)
-{
-    $user = User::findOrFail($id);
-    
-    // Update user role
-    $user->update([
-        'role' => 'mitra',
-        'organization' => $user->mitraRequest->organization_name // Set organization dari request
-    ]);
-
-    // Update mitra request status
-    if ($user->mitraRequest) {
-        $user->mitraRequest->update([
-            'status' => 'approved',
-            'processed_by' => auth()->id(),
-            'processed_at' => now()
+    /**
+     * Upgrade user biasa menjadi mitra (dari halaman Kelola User - users.index)
+     */
+    public function upgradeToMitra($id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Update user role
+        $user->update([
+            'role' => 'mitra',
+            'organization' => $user->name . ' Organization'
         ]);
+
+        return back()->with('success', 'User ' . $user->name . ' berhasil diupgrade menjadi mitra!');
     }
 
-    return back()->with('success', 'User berhasil diupgrade menjadi mitra!');
-}
-
-public function downgradeToUser($id)
-{
-    $user = User::findOrFail($id);
-    
-    // Update user role
-    $user->update(['role' => 'user']);
-
-    // Update mitra request status
-    if ($user->mitraRequest) {
-        $user->mitraRequest->update([
-            'status' => 'rejected', 
-            'processed_by' => auth()->id(),
-            'processed_at' => now()
+    /**
+     * Downgrade mitra menjadi user biasa (dari halaman Kelola User - users.index)
+     */
+    public function downgradeToUser($id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Update user role
+        $user->update([
+            'role' => 'user',
+            'organization' => null
         ]);
-    }
 
-    return back()->with('success', 'User berhasil didowngrade menjadi user biasa!');
-}
+        return back()->with('success', 'Mitra ' . $user->name . ' berhasil didowngrade menjadi user biasa!');
+    }
 
     public function makeAdmin($id): RedirectResponse
     {
@@ -150,7 +235,7 @@ public function downgradeToUser($id)
             'is_verified' => true
         ]);
 
-        return back()->with('success', 'User berhasil dijadikan Admin!');
+        return back()->with('success', 'User ' . $user->name . ' berhasil dijadikan Admin!');
     }
 
     public function removeAdmin($id): RedirectResponse
@@ -173,7 +258,7 @@ public function downgradeToUser($id)
             'organization' => null
         ]);
 
-        return back()->with('success', 'Admin berhasil diturunkan menjadi User!');
+        return back()->with('success', 'Admin ' . $user->name . ' berhasil diturunkan menjadi User!');
     }
 
     public function destroy($id): RedirectResponse
@@ -203,6 +288,6 @@ public function downgradeToUser($id)
 
         $userToDelete->delete();
 
-        return back()->with('success', 'User berhasil dihapus!');
+        return back()->with('success', 'User ' . $userToDelete->name . ' berhasil dihapus!');
     }
 }

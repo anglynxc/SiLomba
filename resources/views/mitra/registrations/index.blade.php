@@ -45,19 +45,25 @@
                 data-competition="{{ $registration->competition_id }}">
                 <td class="px-6 py-4 whitespace-nowrap">
                     <div class="flex items-center">
+                        <!-- PERBAIKAN: gunakan avatar_url -->
                         <img class="h-10 w-10 rounded-full" 
-                             src="{{ $registration->user->avatar ?: 'https://via.placeholder.com/40' }}" 
-                             alt="{{ $registration->user->name }}">
+                             src="{{ $registration->user->avatar_url ?? 'https://via.placeholder.com/40' }}" 
+                             alt="{{ $registration->user->name }}"
+                             onerror="this.src='https://ui-avatars.com/api/?name={{ urlencode($registration->user->name) }}&background=10b981&color=fff&size=100'">
                         <div class="ml-4">
                             <div class="text-sm font-medium text-gray-900">{{ $registration->user->name }}</div>
-                            <div class="text-sm text-gray-500">{{ $registration->email }}</div>
-                            <div class="text-sm text-gray-500">{{ $registration->phone }}</div>
+                            <!-- PERBAIKAN: gunakan email dan phone dari registration, bukan user -->
+                            <div class="text-sm text-gray-500">{{ $registration->email ?? $registration->user->email }}</div>
+                            <div class="text-sm text-gray-500">{{ $registration->phone ?? $registration->user->phone ?? '-' }}</div>
                         </div>
                     </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     <div class="text-sm text-gray-900">{{ Str::limit($registration->competition->title, 30) }}</div>
-                    <div class="text-sm text-gray-500">{{ $registration->competition->category->name }}</div>
+                    <!-- PERBAIKAN: cek apakah category ada -->
+                    <div class="text-sm text-gray-500">
+                        {{ $registration->competition->category->name ?? 'Tanpa Kategori' }}
+                    </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     <div class="text-sm text-gray-900">
@@ -67,7 +73,7 @@
                             Individu
                         @endif
                     </div>
-                    <div class="text-sm text-gray-500">{{ $registration->institution }}</div>
+                    <div class="text-sm text-gray-500">{{ $registration->institution ?? '-' }}</div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                     @php
@@ -77,13 +83,15 @@
                             'rejected' => 'bg-red-100 text-red-800',
                             'waiting_payment' => 'bg-blue-100 text-blue-800'
                         ];
+                        $statusText = [
+                            'pending' => 'Pending',
+                            'approved' => 'Disetujui',
+                            'rejected' => 'Ditolak',
+                            'waiting_payment' => 'Menunggu Pembayaran'
+                        ];
                     @endphp
-                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $statusColors[$registration->status] }}">
-                        @if($registration->status == 'waiting_payment')
-                            Menunggu Pembayaran
-                        @else
-                            {{ ucfirst($registration->status) }}
-                        @endif
+                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {{ $statusColors[$registration->status] ?? 'bg-gray-100 text-gray-800' }}">
+                        {{ $statusText[$registration->status] ?? ucfirst($registration->status) }}
                     </span>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

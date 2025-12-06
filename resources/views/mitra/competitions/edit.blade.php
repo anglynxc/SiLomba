@@ -1,302 +1,233 @@
-<!-- resources/views/mitra/competitions/edit.blade.php -->
-@extends('mitra.layouts.app')
-
+@extends('layouts.mitra')
 @section('title', 'Edit Lomba')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="max-w-4xl mx-auto">
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <h1 class="text-2xl font-bold mb-6">Edit Lomba</h1>
-
-            <!-- Warning untuk lomba yang sudah approved -->
-            @if($competition->status === 'approved')
-                <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-6">
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Edit Lomba</h1>
+                <p class="text-gray-600 mt-1">Ubah informasi lomba Anda</p>
+                
+                @if($competition->status === 'approved')
+                <div class="mt-2 bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-2 rounded-lg text-sm">
                     <i class="fas fa-exclamation-triangle mr-2"></i>
                     Lomba sudah disetujui. Perubahan akan membutuhkan approval ulang dari admin.
                 </div>
-            @endif
-
-            <!-- Error Messages -->
-            @if($errors->any())
-                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-                    <ul class="list-disc list-inside">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <!-- Success Message -->
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <form action="{{ route('mitra.competitions.update', $competition->id) }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                @method('PUT')
-                
-                <!-- Basic Information -->
-                <div class="mb-6">
-                    <h2 class="text-lg font-semibold mb-4 text-gray-800">Informasi Dasar</h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Title -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Judul Lomba *</label>
-                            <input type="text" name="title" value="{{ old('title', $competition->title) }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   placeholder="Contoh: Lomba Programming Nasional 2024" required>
-                            @error('title')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Category -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Kategori *</label>
-                            <select name="category_id" 
-                                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    required>
-                                <option value="">Pilih Kategori</option>
-                                @foreach($categories as $category)
-                                    <option value="{{ $category->id }}" {{ old('category_id', $competition->category_id) == $category->id ? 'selected' : '' }}>
-                                        {{ $category->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('category_id')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Poster -->
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Poster Lomba</label>
-                            
-                            <!-- Current Poster -->
-                            @if($competition->poster)
-                                <div class="mb-3">
-                                    <img src="{{ $competition->poster }}" alt="Current Poster" class="h-32 rounded-lg shadow">
-                                    <p class="text-sm text-gray-500 mt-1">Poster saat ini</p>
-                                </div>
-                            @endif
-
-                            <input type="file" name="poster" accept="image/*" 
-                                   class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <p class="text-xs text-gray-500 mt-1">Kosongkan jika tidak ingin mengubah poster</p>
-                            @error('poster')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Description & Requirements -->
-                <div class="mb-6">
-                    <h2 class="text-lg font-semibold mb-4 text-gray-800">Deskripsi & Persyaratan</h2>
-                    
-                    <div class="space-y-4">
-                        <!-- Description -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Lengkap *</label>
-                            <textarea name="description" rows="4"
-                                      class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                      placeholder="Jelaskan detail tentang lomba, latar belakang, tujuan, dll..." required>{{ old('description', $competition->description) }}</textarea>
-                            @error('description')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Requirements -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Persyaratan *</label>
-                            <textarea name="requirements" rows="3"
-                                      class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                      placeholder="Sebutkan persyaratan peserta (usia, pendidikan, skill, dll)..." required>{{ old('requirements', $competition->requirements) }}</textarea>
-                            @error('requirements')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Benefits -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Hadiah & Benefit *</label>
-                            <textarea name="benefits" rows="3"
-                                      class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                      placeholder="Jelaskan hadiah, benefit, atau pengalaman yang didapat..." required>{{ old('benefits', $competition->benefits) }}</textarea>
-                            @error('benefits')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Schedule -->
-                <div class="mb-6">
-                    <h2 class="text-lg font-semibold mb-4 text-gray-800">Jadwal</h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Registration Start -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Mulai Pendaftaran *</label>
-                            <input type="date" name="registration_start" value="{{ old('registration_start', $competition->registration_start->format('Y-m-d')) }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   required>
-                            @error('registration_start')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Registration End -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Akhir Pendaftaran *</label>
-                            <input type="date" name="registration_end" value="{{ old('registration_end', $competition->registration_end->format('Y-m-d')) }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   required>
-                            @error('registration_end')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Competition Start -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Mulai Lomba</label>
-                            <input type="date" name="competition_start" value="{{ old('competition_start', $competition->competition_start ? $competition->competition_start->format('Y-m-d') : '') }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            @error('competition_start')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Competition End -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Akhir Lomba</label>
-                            <input type="date" name="competition_end" value="{{ old('competition_end', $competition->competition_end ? $competition->competition_end->format('Y-m-d') : '') }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            @error('competition_end')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Additional Information -->
-                <div class="mb-6">
-                    <h2 class="text-lg font-semibold mb-4 text-gray-800">Informasi Tambahan</h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Type -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Lomba *</label>
-                            <select name="type" 
-                                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                    required>
-                                <option value="">Pilih Jenis</option>
-                                <option value="online" {{ old('type', $competition->type) == 'online' ? 'selected' : '' }}>Online</option>
-                                <option value="offline" {{ old('type', $competition->type) == 'offline' ? 'selected' : '' }}>Offline</option>
-                                <option value="hybrid" {{ old('type', $competition->type) == 'hybrid' ? 'selected' : '' }}>Hybrid</option>
-                            </select>
-                            @error('type')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Location (Conditional) -->
-                        <div id="location-field" class="{{ old('type', $competition->type) != 'online' ? '' : 'hidden' }}">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label>
-                            <input type="text" name="location" value="{{ old('location', $competition->location) }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   placeholder="Alamat lengkap lokasi lomba">
-                            @error('location')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Fee -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Biaya Pendaftaran (Rp) *</label>
-                            <input type="number" name="fee" value="{{ old('fee', $competition->fee) }}" min="0" step="1000"
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   required>
-                            @error('fee')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Max Participants -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Maksimal Peserta</label>
-                            <input type="number" name="max_participants" value="{{ old('max_participants', $competition->max_participants) }}" min="1"
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   placeholder="Kosongkan untuk tidak terbatas">
-                            @error('max_participants')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Website -->
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Website/Link Pendaftaran</label>
-                            <input type="url" name="website" value="{{ old('website', $competition->website) }}" 
-                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   placeholder="https://example.com">
-                            @error('website')
-                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Status Info -->
-                <div class="mb-6 p-4 bg-gray-50 rounded-lg">
-                    <h3 class="font-semibold text-gray-700 mb-2">Status Lomba</h3>
-                    <div class="flex items-center">
-                        @php
-                            $statusColors = [
-                                'draft' => 'bg-gray-500',
-                                'pending' => 'bg-yellow-500',
-                                'approved' => 'bg-green-500',
-                                'rejected' => 'bg-red-500',
-                                'active' => 'bg-blue-500',
-                                'completed' => 'bg-purple-500'
-                            ];
-                        @endphp
-                        <span class="px-3 py-1 rounded-full text-white text-sm font-medium {{ $statusColors[$competition->status] }}">
-                            {{ ucfirst($competition->status) }}
-                        </span>
-                        <span class="ml-3 text-sm text-gray-600">
-                            @if($competition->status === 'approved')
-                                Lomba sudah disetujui admin
-                            @elseif($competition->status === 'pending')
-                                Menunggu approval admin
-                            @elseif($competition->status === 'rejected')
-                                Ditolak oleh admin
-                            @else
-                                Dalam draft
-                            @endif
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Buttons -->
-                <div class="flex justify-end space-x-4 pt-6 border-t">
-                    <a href="{{ route('mitra.competitions.index') }}" 
-                       class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-medium">
-                        Batal
-                    </a>
-                    <button type="submit" 
-                            class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
-                        Update Lomba
-                    </button>
-                </div>
-            </form>
+                @endif
+            </div>
+            <a href="{{ route('mitra.competitions.index') }}" 
+               class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-arrow-left mr-2"></i>Kembali
+            </a>
         </div>
     </div>
+
+    <form action="{{ route('mitra.competitions.update', $competition->id) }}" method="POST" enctype="multipart/form-data" id="competition-form">
+        @csrf
+        @method('PUT')
+        
+        <div class="bg-white rounded-xl shadow-sm border p-6 space-y-8">
+            <!-- Informasi Dasar -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Informasi Dasar</h3>
+                
+                <div class="space-y-4">
+                    <!-- Judul Lomba -->
+                    <div>
+                        <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
+                            Judul Lomba <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               name="title" 
+                               id="title"
+                               value="{{ old('title', $competition->title) }}"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               required>
+                        @error('title')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Kategori -->
+                    <div>
+                        <label for="category_id" class="block text-sm font-medium text-gray-700 mb-1">
+                            Kategori <span class="text-red-500">*</span>
+                        </label>
+                        <select name="category_id" 
+                                id="category_id"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                required>
+                            <option value="">Pilih Kategori</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}" {{ old('category_id', $competition->category_id) == $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('category_id')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Deskripsi -->
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
+                            Deskripsi Lengkap <span class="text-red-500">*</span>
+                        </label>
+                        <textarea name="description" 
+                                  id="description" 
+                                  rows="4"
+                                  class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                  required>{{ old('description', $competition->description) }}</textarea>
+                        <div class="flex justify-between items-center mt-1">
+                            <p class="text-xs text-gray-500">Gunakan format yang jelas dan menarik</p>
+                            <span id="description-counter" class="text-xs text-gray-500">{{ strlen(old('description', $competition->description)) }}/100</span>
+                        </div>
+                        @error('description')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persyaratan & Manfaat -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Persyaratan & Manfaat</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Persyaratan -->
+                    <div>
+                        <label for="requirements" class="block text-sm font-medium text-gray-700 mb-1">
+                            Persyaratan Peserta <span class="text-red-500">*</span>
+                        </label>
+                        <textarea name="requirements" 
+                                  id="requirements" 
+                                  rows="5"
+                                  class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                  required>{{ old('requirements', $competition->requirements) }}</textarea>
+                        <div class="flex justify-between items-center mt-1">
+                            <p class="text-xs text-gray-500">Gunakan bullet points untuk jelas</p>
+                            <span id="requirements-counter" class="text-xs text-gray-500">{{ strlen(old('requirements', $competition->requirements)) }}/50</span>
+                        </div>
+                        @error('requirements')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Manfaat -->
+                    <div>
+                        <label for="benefits" class="block text-sm font-medium text-gray-700 mb-1">
+                            Manfaat & Hadiah <span class="text-red-500">*</span>
+                        </label>
+                        <textarea name="benefits" 
+                                  id="benefits" 
+                                  rows="5"
+                                  class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                  required>{{ old('benefits', $competition->benefits) }}</textarea>
+                        <div class="flex justify-between items-center mt-1">
+                            <p class="text-xs text-gray-500">Sebutkan hadiah secara detail</p>
+                            <span id="benefits-counter" class="text-xs text-gray-500">{{ strlen(old('benefits', $competition->benefits)) }}/50</span>
+                        </div>
+                        @error('benefits')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            <!-- Poster -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Poster Lomba</h3>
+                
+                <div>
+                    <!-- Current Poster -->
+                    @if($competition->poster)
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-600 mb-2">Poster saat ini:</p>
+                        <img src="{{ $competition->image_url }}" 
+                             alt="Current Poster" 
+                             class="h-40 rounded-lg shadow">
+                    </div>
+                    @endif
+
+                    <label for="poster" class="block text-sm font-medium text-gray-700 mb-2">
+                        Upload Poster Baru (opsional)
+                        <span class="text-gray-500 text-xs font-normal">(JPG/PNG, maks. 5MB)</span>
+                    </label>
+                    
+                    <!-- Upload Area -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors bg-gray-50">
+                        <div class="space-y-3">
+                            <div class="mx-auto w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center">
+                                <i class="fas fa-cloud-upload-alt text-2xl text-blue-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600 mb-1">
+                                    <span class="font-medium text-blue-600 cursor-pointer hover:text-blue-800" 
+                                          onclick="document.getElementById('poster').click()">
+                                        Klik untuk upload
+                                    </span>
+                                    atau drag & drop
+                                </p>
+                                <p class="text-xs text-gray-500">Kosongkan jika tidak ingin mengubah poster</p>
+                            </div>
+                        </div>
+                        <input type="file" 
+                               name="poster" 
+                               id="poster" 
+                               accept=".jpg,.jpeg,.png"
+                               class="hidden"
+                               onchange="previewImage(event)">
+                    </div>
+                    
+                    <!-- Preview Area -->
+                    <div id="image-preview" class="mt-4 hidden">
+                        <div class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border">
+                            <div class="flex items-center space-x-4">
+                                <img id="preview-img" src="" alt="Preview" class="w-20 h-20 object-cover rounded-lg">
+                                <div>
+                                    <p id="file-name" class="font-medium text-gray-800"></p>
+                                    <p id="file-size" class="text-sm text-gray-600 mt-1"></p>
+                                </div>
+                            </div>
+                            <button type="button" 
+                                    onclick="removeImage()"
+                                    class="text-red-500 hover:text-red-700 p-2">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    @error('poster')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="pt-6 border-t">
+                <div class="flex justify-end space-x-3">
+                    <a href="{{ route('mitra.competitions.index') }}" 
+                       class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium">
+                        <i class="fas fa-times mr-2"></i>Batal
+                    </a>
+                    <button type="submit" 
+                            id="submit-btn"
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 font-medium shadow-sm hover:shadow transition-all">
+                        <i class="fas fa-save mr-2"></i>
+                        <span id="submit-text">Update Lomba</span>
+                        <span id="submit-loading" class="hidden">
+                            <i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
 </div>
+
 
 <script>
     // Toggle location field based on competition type

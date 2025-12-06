@@ -18,7 +18,8 @@ class DashboardController extends Controller
             'totalMitra' => User::where('role', 'mitra')->count(),
             'totalCompetitions' => Competition::count(),
             'totalRegistrations' => Registration::count(),
-            'pendingMitraRequests' => MitraRequest::where('status', 'pending')->count(), 
+            'pendingMitraRequests' => MitraRequest::where('status', 'pending')->count(),
+            'todayUsers' => User::whereDate('created_at', today())->count(), // User hari ini
         ];
 
         $competitionStatus = [
@@ -30,9 +31,8 @@ class DashboardController extends Controller
             'completed' => Competition::where('status', 'completed')->count(),
         ];
 
-         $registrationStats = $this->getRegistrationStats();
-
-        $userGrowth = $this->getUserGrowth();
+        $registrationStats = $this->getRegistrationStats();
+        $userGrowth = $this->getUserGrowth(); // Ini akan return user baru per hari
 
         $recentCompetitions = Competition::with('mitra')
             ->latest()
@@ -56,7 +56,7 @@ class DashboardController extends Controller
             'userGrowth',
             'recentCompetitions',
             'recentUsers',
-            'recentMitraRequests' 
+            'recentMitraRequests'
         ));
     }
 
@@ -81,15 +81,13 @@ class DashboardController extends Controller
     {
         $labels = [];
         $data = [];
-        $totalUsers = 0;
 
         for ($i = 29; $i >= 0; $i--) {
             $date = Carbon::now()->subDays($i);
             $dailyUsers = User::whereDate('created_at', $date)->count();
-            $totalUsers += $dailyUsers;
             
             $labels[] = $date->format('M j');
-            $data[] = $totalUsers;
+            $data[] = $dailyUsers; // <- INI USER BARU PER HARI, BUKAN KUMULATIF
         }
 
         return [

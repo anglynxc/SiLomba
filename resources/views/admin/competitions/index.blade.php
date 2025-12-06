@@ -1,5 +1,4 @@
-@extends('admin.layouts.admin')
-
+@extends('admin.layouts.app')
 @section('title', 'Manage Competitions')
 
 @section('content')

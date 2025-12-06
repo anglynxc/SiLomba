@@ -9,63 +9,61 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+ public function index()
+{
+    $user = auth()->user();
+    
+    // Data statistik real
+    $stats = [
+        'total_competitions' => Registration::where('user_id', $user->id)->count(),
+        'completed_competitions' => Registration::where('user_id', $user->id)
+            ->whereHas('competition', function($query) {
+                $query->where('status', 'completed');
+            })->count(),
+        'ongoing_competitions' => Registration::where('user_id', $user->id)
+            ->whereHas('competition', function($query) {
+                $query->whereIn('status', ['active', 'approved']);
+            })->count(),
+        'pending_competitions' => Registration::where('user_id', $user->id)
+            ->where('status', 'pending')->count(),
+    ];
+
+    // Rekomendasi lomba (lomba approved yang belum diikuti)
+    $upcomingCompetitions = Competition::where('status', 'approved')
+        ->whereDoesntHave('registrations', function($query) use ($user) {
+            $query->where('user_id', $user->id);
+        })
+        ->with('category')
+        ->orderBy('registration_start', 'desc')
+        ->take(4)
+        ->get();
+
+    // Lomba yang sedang diikuti
+    $myUpcomingCompetitions = Registration::where('user_id', $user->id)
+        ->whereHas('competition')
+        ->with(['competition' => function($query) {
+            $query->with('category');
+        }])
+        ->latest()
+        ->take(3)
+        ->get();
+
+    // PERBAIKAN: Sesuaikan dengan struktur folder
+    return view('user.dashboard.index', compact(  // ← TAMBAHKAN .index
+        'stats', 
+        'upcomingCompetitions', 
+        'myUpcomingCompetitions'
+    ));
+}
+
+    public function competitions()
     {
         $user = auth()->user();
-        
-        // Load counts for stats
-        $user->loadCount([
-            'registrations',
-            'registrations as approved_registrations_count' => function($query) {
-                $query->where('status', 'approved');
-            },
-            'registrations as pending_registrations_count' => function($query) {
-                $query->where('status', 'pending');
-            }
-        ]);
-
-        // All registrations for the view
-        $registrations = $user->registrations()->with('competition.category')->get();
-
-        // Available competitions (approved and active) - untuk ditampilkan di dashboard
-        $availableCompetitions = Competition::where('status', 'approved')
-            ->where('registration_end', '>=', now())
-            ->with('category', 'mitra')
-            ->withCount('registrations')
+        $registrations = Registration::where('user_id', $user->id)
+            ->with('competition.category')
             ->latest()
-            ->limit(6)
-            ->get();
+            ->paginate(10);
 
-        return view('user.dashboard.index', compact(
-            'registrations',
-            'availableCompetitions'
-        ));
-    }
-
-    // METHOD BARU: Untuk melihat semua lomba yang available
-    public function competitions(Request $request)
-    {
-        $query = Competition::where('status', 'approved')
-            ->where('registration_end', '>=', now())
-            ->with('category', 'mitra');
-
-        // Filter by category
-        if ($request->has('category') && $request->category != 'all') {
-            $query->where('category_id', $request->category);
-        }
-
-        // Search
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'like', '%' . $search . '%')
-                  ->orWhere('description', 'like', '%' . $search . '%');
-            });
-        }
-
-        $competitions = $query->latest()->paginate(12);
-        $categories = \App\Models\Category::all();
-
-        return view('user.competitions.index', compact('competitions', 'categories'));
+        return view('user.competitions.index', compact('registrations'));
     }
 }
