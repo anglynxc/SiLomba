@@ -1,9 +1,7 @@
 <?php
 // bootstrap/app.php
 
-use App\Http\Middleware\AdminMiddleware;
-use App\Http\Middleware\MitraMiddleware;
-use App\Http\Middleware\UserMiddleware;
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,9 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Register alias middleware
         $middleware->alias([
-            'admin' => AdminMiddleware::class,
-            'mitra' => MitraMiddleware::class,
-            'user' => UserMiddleware::class,
+       'auth' => \App\Http\Middleware\Authenticate::class,
+    'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

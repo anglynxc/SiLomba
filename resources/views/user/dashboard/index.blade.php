@@ -3,151 +3,100 @@
 @section('title', 'Dashboard User - siLomba')
 
 @section('content')
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Dashboard</h1>
-    <p class="text-gray-600 mt-2">Selamat datang, {{ auth()->user()->name }}!</p>
-</div>
-{{-- Stats Cards --}}
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <div class="bg-white rounded-xl shadow p-6 border border-gray-200">
-        <div class="flex items-center">
-            <div class="p-3 rounded-lg bg-blue-100 text-blue-600">
-                <i class="fas fa-trophy text-xl"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-2xl font-bold text-gray-800">{{ $stats['total_competitions'] }}</h3>
-                <p class="text-gray-600 text-sm">Total Lomba Diikuti</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow p-6 border border-gray-200">
-        <div class="flex items-center">
-            <div class="p-3 rounded-lg bg-green-100 text-green-600">
-                <i class="fas fa-check-circle text-xl"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-2xl font-bold text-gray-800">{{ $stats['completed_competitions'] }}</h3>
-                <p class="text-gray-600 text-sm">Lomba Selesai</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow p-6 border border-gray-200">
-        <div class="flex items-center">
-            <div class="p-3 rounded-lg bg-yellow-100 text-yellow-600">
-                <i class="fas fa-spinner text-xl"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-2xl font-bold text-gray-800">{{ $stats['ongoing_competitions'] }}</h3>
-                <p class="text-gray-600 text-sm">Lomba Berlangsung</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="bg-white rounded-xl shadow p-6 border border-gray-200">
-        <div class="flex items-center">
-            <div class="p-3 rounded-lg bg-purple-100 text-purple-600">
-                <i class="fas fa-clock text-xl"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-2xl font-bold text-gray-800">{{ $stats['pending_competitions'] }}</h3>
-                <p class="text-gray-600 text-sm">Menunggu Konfirmasi</p>
-            </div>
-        </div>
-    </div>
-</div>
+<!-- Hero Section -->
+@include('user.dashboard.partials.hero')
 
-{{-- Rekomendasi Lomba --}}
-@if($upcomingCompetitions->count() > 0)
-<div class="bg-white rounded-xl shadow p-6 border border-gray-200 mb-8">
-    <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-bold text-gray-800">Rekomendasi Lomba untuk Anda</h2>
-        <a href="{{ route('user.competitions.index') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-            Lihat Semua <i class="fas fa-arrow-right ml-1"></i>
+<!-- Most Wanted Section -->
+@include('user.dashboard.partials.slider')
+
+<!-- Explore Lomba Section -->
+@include('user.dashboard.partials.explore')
+
+<!-- My Competitions Section -->
+@if($myUpcomingCompetitions->count() > 0)
+<div class="bg-gradient-to-r from-gray-50 to-white rounded-2xl shadow-lg p-6 mb-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">🏆 Lomba yang Anda Ikuti</h2>
+            <p class="text-gray-600 mt-1">Pantau perkembangan lomba yang sedang Anda ikuti</p>
+        </div>
+        <a href="{{ route('user.registrations.index') }}" 
+           class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-lg transition duration-200">
+            <i class="fas fa-history mr-2"></i> Riwayat Lengkap
         </a>
     </div>
     
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        @foreach($upcomingCompetitions as $competition)
-        <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition duration-200">
-            @if($competition->featured_image)
-            <img src="{{ $competition->featured_image_url }}" 
-                 alt="{{ $competition->title }}"
-                 class="w-full h-40 object-cover">
-            @else
-            <div class="w-full h-40 bg-gradient-to-r from-blue-100 to-purple-100 flex items-center justify-center">
-                <i class="fas fa-trophy text-3xl text-gray-400"></i>
-            </div>
-            @endif
-            
-            <div class="p-4">
-                <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 mb-2">
-                    {{ $competition->category->name ?? 'Umum' }}
-                </span>
-                <h3 class="font-bold text-gray-800 mb-2 line-clamp-2">{{ $competition->title }}</h3>
-                <div class="flex items-center text-sm text-gray-600 mb-3">
-                    <i class="far fa-calendar-alt mr-2"></i>
-                    <span>{{ $competition->competition_start->format('d M Y') }}</span>
-                </div>
-                <a href="{{ route('user.competitions.show', $competition->id) }}" 
-                   class="block w-full text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200 text-sm">
-                    Lihat Detail
-                </a>
-            </div>
-        </div>
-        @endforeach
-    </div>
-</div>
-@endif
-
-{{-- Lomba yang Diikuti --}}
-@if($myUpcomingCompetitions->count() > 0)
-<div class="bg-white rounded-xl shadow p-6 border border-gray-200">
-    <h2 class="text-xl font-bold text-gray-800 mb-6">Lomba yang Sedang Anda Ikuti</h2>
-    
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lomba</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Mulai</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Lomba</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Kategori</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Jadwal</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach($myUpcomingCompetitions as $registration)
-                <tr>
-                    <td class="px-4 py-4">
-                        <div class="font-medium text-gray-900">{{ $registration->competition->title }}</div>
+                <tr class="hover:bg-gray-50 transition duration-150">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center">
+                            @if($registration->competition->poster)
+                            <div class="w-12 h-12 rounded-lg overflow-hidden mr-3 flex-shrink-0">
+                                <img src="{{ $registration->competition->image_url }}" 
+                                     alt="{{ $registration->competition->title }}"
+                                     class="w-full h-full object-cover">
+                            </div>
+                            @else
+                            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center mr-3 flex-shrink-0">
+                                <i class="fas fa-trophy text-gray-400"></i>
+                            </div>
+                            @endif
+                            <div>
+                                <div class="font-medium text-gray-900">{{ $registration->competition->title }}</div>
+                                <div class="text-sm text-gray-500">{{ $registration->competition->mitra->name ?? 'Admin' }}</div>
+                            </div>
+                        </div>
                     </td>
-                    <td class="px-4 py-4">
-                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
                             {{ $registration->competition->category->name ?? 'Umum' }}
                         </span>
                     </td>
-                    <td class="px-4 py-4 text-sm text-gray-600">
-                        {{ $registration->competition->competition_start->format('d M Y') }}
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">{{ \Carbon\Carbon::parse($registration->competition->competition_start)->format('d M Y') }}</div>
+                        <div class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($registration->competition->competition_start)->diffForHumans() }}</div>
                     </td>
-                    <td class="px-4 py-4">
+                    <td class="px-6 py-4">
                         @php
-                            $statusColors = [
-                                'pending' => 'bg-yellow-100 text-yellow-800',
-                                'approved' => 'bg-green-100 text-green-800',
-                                'rejected' => 'bg-red-100 text-red-800',
+                            $statusConfig = [
+                                'pending' => ['bg' => 'bg-yellow-100', 'text' => 'text-yellow-800', 'icon' => 'fas fa-clock'],
+                                'approved' => ['bg' => 'bg-green-100', 'text' => 'text-green-800', 'icon' => 'fas fa-check-circle'],
+                                'rejected' => ['bg' => 'bg-red-100', 'text' => 'text-red-800', 'icon' => 'fas fa-times-circle'],
+                                'active' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-800', 'icon' => 'fas fa-play-circle'],
+                                'completed' => ['bg' => 'bg-purple-100', 'text' => 'text-purple-800', 'icon' => 'fas fa-flag-checkered'],
                             ];
+                            $config = $statusConfig[$registration->status] ?? ['bg' => 'bg-gray-100', 'text' => 'text-gray-800', 'icon' => 'fas fa-question-circle'];
                         @endphp
-                        <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $statusColors[$registration->status] ?? 'bg-gray-100 text-gray-800' }}">
-                            {{ ucfirst($registration->status) }}
-                        </span>
+                        <div class="flex items-center">
+                            <span class="{{ $config['bg'] }} {{ $config['text'] }} px-3 py-1 rounded-full text-xs font-semibold flex items-center">
+                                <i class="{{ $config['icon'] }} mr-1"></i> {{ ucfirst($registration->status) }}
+                            </span>
+                        </div>
                     </td>
-                    <td class="px-4 py-4">
-                        <a href="{{ route('user.competitions.show', $registration->competition->id) }}" 
-                           class="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                            Detail
-                        </a>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <a href="{{ route('user.competitions.show', $registration->competition->id) }}" 
+                               class="inline-flex items-center px-3 py-1 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition duration-200 text-sm">
+                                <i class="fas fa-eye mr-1"></i> Detail
+                            </a>
+                            @if($registration->status == 'approved')
+                            <button class="inline-flex items-center px-3 py-1 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition duration-200 text-sm">
+                                <i class="fas fa-download mr-1"></i> Unduh
+                            </button>
+                            @endif
+                        </div>
                     </td>
                 </tr>
                 @endforeach
@@ -155,5 +104,133 @@
         </table>
     </div>
 </div>
+@else
+<!-- Empty State for My Competitions -->
+<div class="bg-gradient-to-r from-gray-50 to-white rounded-2xl shadow-lg p-8 text-center mb-8">
+    <div class="mb-6">
+        <div class="w-24 h-24 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-trophy text-4xl text-gray-400"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Belum Ada Lomba yang Diikuti</h3>
+        <p class="text-gray-600 mb-6 max-w-md mx-auto">Mulai petualangan kompetisi Anda dengan mendaftar lomba pertama!</p>
+        <a href="{{ route('public.competitions.index') }}" 
+           class="inline-flex items-center bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+            <i class="fas fa-rocket mr-2"></i> Jelajahi Lomba Sekarang
+        </a>
+    </div>
+</div>
 @endif
+
+<!-- Quick Tips Section -->
+<div class="bg-white rounded-2xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">💡 Tips Sukses Mengikuti Lomba</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">
+            <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center mb-4">
+                <i class="fas fa-book text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="font-bold text-gray-800 mb-2">Baca Syarat dengan Teliti</h3>
+            <p class="text-gray-600 text-sm">Pastikan Anda memenuhi semua persyaratan sebelum mendaftar untuk menghindari diskualifikasi.</p>
+        </div>
+        <div class="bg-green-50 rounded-xl p-5 border border-green-100">
+            <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center mb-4">
+                <i class="fas fa-clock text-green-600 text-xl"></i>
+            </div>
+            <h3 class="font-bold text-gray-800 mb-2">Perhatikan Deadline</h3>
+            <p class="text-gray-600 text-sm">Submit karya atau tugas sebelum batas waktu untuk menghindari keterlambatan.</p>
+        </div>
+        <div class="bg-purple-50 rounded-xl p-5 border border-purple-100">
+            <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center mb-4">
+                <i class="fas fa-users text-purple-600 text-xl"></i>
+            </div>
+            <h3 class="font-bold text-gray-800 mb-2">Bergabung Komunitas</h3>
+            <p class="text-gray-600 text-sm">Diskusikan dengan peserta lain untuk mendapatkan insight dan pengalaman berharga.</p>
+        </div>
+    </div>
+</div>
+
 @endsection
+
+@push('styles')
+<style>
+/* Custom scrollbar hide */
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+/* Hover effects */
+.group:hover .group-hover\:scale-105 {
+    transform: scale(1.05);
+}
+
+/* Custom transitions */
+.transition-all {
+    transition-property: all;
+}
+
+/* Custom shadows */
+.shadow-md {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.shadow-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Aspect ratio */
+.aspect-square {
+    aspect-ratio: 1 / 1;
+}
+
+/* Line clamp */
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+// Simple slider functionality for Most Wanted section
+document.addEventListener('DOMContentLoaded', function() {
+    const sliderContainer = document.querySelector('.flex.overflow-x-auto');
+    if (sliderContainer) {
+        // You can add JavaScript for slider navigation here if needed
+        // For now, it's just horizontal scroll
+    }
+    
+    // Add loading state for buttons
+    const registrationForms = document.querySelectorAll('form[action*="registrations.store"]');
+    registrationForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const button = this.querySelector('button[type="submit"]');
+            if (button) {
+                button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...';
+                button.disabled = true;
+            }
+        });
+    });
+});
+</script>
+@endpush

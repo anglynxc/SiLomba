@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\User;
@@ -23,7 +24,6 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'required|string|max:15',
-            // HAPUS validasi untuk role dan organization
         ]);
 
         if ($validator->fails()) {
@@ -36,7 +36,7 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
             'role' => 'user', // SET DEFAULT 'user'
             'phone' => $request->phone,
-            'is_verified' => true, // User biasa langsung verified
+            'is_verified' => true,
         ]);
 
         Auth::login($user);
@@ -48,6 +48,19 @@ class AuthController extends Controller
     // Show Login Form
     public function showLogin()
     {
+        // Jika sudah login, redirect ke dashboard yang sesuai
+        if (Auth::check()) {
+            $user = Auth::user();
+            
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            } elseif ($user->role === 'mitra') {
+                return redirect()->route('mitra.dashboard');
+            } else {
+                return redirect()->route('user.dashboard');
+            }
+        }
+        
         return view('auth.login');
     }
 
@@ -93,6 +106,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('login'); // Redirect ke halaman login setelah logout
     }
 }
