@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User - @yield('title', 'siLomba')</title>
+    <title>User - @yield('title', 'SiLomba')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <!-- Alpine.js -->
@@ -18,7 +18,7 @@
                     <i class="fas fa-user mr-2 text-yellow-300"></i>
                     User Dashboard
                 </h1>
-                <p class="text-purple-200 text-sm mt-1">siLomba Participant</p>
+                <p class="text-purple-200 text-sm mt-1">SiLomba Participant</p>
             </div>
             
             <nav class="mt-6 space-y-1">
@@ -94,8 +94,79 @@
                         @endif
                     </div>
                     
-                    <!-- User Dropdown di Kanan Atas -->
-                    <div class="relative" x-data="{ open: false }">
+                
+<div class="relative" x-data="{ open: false }">
+    <button @click="open = !open" 
+            class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition duration-200">
+        <div class="text-right">
+            <p class="text-sm font-medium text-gray-700">{{ auth()->user()->name }}</p>
+            <p class="text-xs text-gray-500 capitalize">{{ auth()->user()->role }}</p>
+        </div>
+        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+            @if(auth()->user()->avatar_url)
+            <img src="{{ auth()->user()->avatar_url }}" 
+                 alt="{{ auth()->user()->name }}"
+                 class="w-full h-full rounded-full object-cover"
+                 onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=6366f1&color=fff&size=100'">
+            @else
+            <span class="text-white font-semibold">
+                {{ substr(auth()->user()->name, 0, 1) }}
+            </span>
+            @endif
+        </div>
+        <i class="fas fa-chevron-down text-gray-400 text-sm"></i>
+    </button>
+    
+    <!-- Dropdown Menu -->
+    <div x-show="open" 
+         @click.away="open = false"
+         x-transition:enter="transition ease-out duration-100"
+         x-transition:enter-start="transform opacity-0 scale-95"
+         x-transition:enter-end="transform opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-75"
+         x-transition:leave-start="transform opacity-100 scale-100"
+         x-transition:leave-end="transform opacity-0 scale-95"
+         class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+        <div class="py-1">
+            
+            
+            <!-- Dashboard -->
+            <a href="{{ route('user.dashboard') }}" 
+               class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-tachometer-alt mr-2 text-purple-500"></i>
+                Dashboard
+            </a>
+            
+            <!-- Profil Saya -->
+            <a href="{{ route('user.profile.edit') }}" 
+               class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-user mr-2 text-gray-400"></i>
+                Profil Saya
+            </a>
+            
+            <!-- Ajukan Mitra (hanya untuk user biasa) -->
+            @if(auth()->user()->role === 'user')
+            <a href="{{ route('user.mitra-request.create') }}" 
+               class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-handshake mr-2 text-green-500"></i>
+                Ajukan Mitra
+            </a>
+            @endif
+            
+            <div class="border-t border-gray-100"></div>
+            
+            <!-- Logout -->
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" 
+                        class="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
+                    <i class="fas fa-sign-out-alt mr-2"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
                         <button @click="open = !open" 
                                 class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition duration-200">
                             <div class="text-right">

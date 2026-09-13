@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Daftar - siLomba')
+@section('title', 'Daftar - iLomba')
 
 @section('content')
     <h2 class="text-2xl font-bold text-center text-gray-800 mb-2">Buat Akun Baru</h2>

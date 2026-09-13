@@ -41,7 +41,6 @@ class DashboardController extends Controller
 
         $user = auth()->user();
 
-        // PERBAIKAN: Gunakan status yang benar
         $activeCompetitions = $user->competitions()->where('status', 'approved')->count();
         
         if ($activeCompetitions > 0) {
@@ -50,13 +49,10 @@ class DashboardController extends Controller
             ]);
         }
 
-        // Logout user terlebih dahulu
         auth()->logout();
 
-        // Hapus user
         $user->delete();
 
-        // Invalidate session dan regenerate token
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

@@ -5,7 +5,6 @@
 <div class="space-y-6">
     <div class="flex justify-between items-center">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">Manajemen Lomba</h1>
             <p class="text-gray-600">Kelola semua lomba yang terdaftar di sistem</p>
         </div>
     </div>

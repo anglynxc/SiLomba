@@ -15,17 +15,14 @@ class CompetitionController extends Controller
     {
         $query = Competition::with(['mitra', 'category']);
         
-        // Filter by status
         if ($request->has('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
         
-        // Filter by category
         if ($request->has('category') && $request->category !== 'all') {
             $query->where('category_id', $request->category);
         }
         
-        // Search
         if ($request->has('search') && $request->search) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -40,7 +37,6 @@ class CompetitionController extends Controller
         
         $competitions = $query->latest()->paginate(20);
         
-        // Statistics
         $stats = [
             'total' => Competition::count(),
             'pending' => Competition::where('status', 'pending')->count(),
@@ -152,14 +148,12 @@ class CompetitionController extends Controller
     {
         $competition = Competition::findOrFail($id);
         
-        // Cek apakah ada pendaftaran
         if ($competition->registrations()->exists()) {
             return back()->with('error', 'Tidak dapat menghapus lomba yang sudah memiliki pendaftaran.');
         }
         
         DB::beginTransaction();
         try {
-            // Hapus galleries jika ada
             if ($competition->galleries()->exists()) {
                 $competition->galleries()->delete();
             }

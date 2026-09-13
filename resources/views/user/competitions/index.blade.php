@@ -1,72 +1,138 @@
 @extends('layouts.user')
-@section('title', 'Daftar Lomba - siLomba')
+@section('title', 'Daftar Lomba - SiLomba')
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Hero Section -->
-    <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
-        <div class="flex flex-col md:flex-row items-center justify-between">
-            <div class="mb-6 md:mb-0 md:mr-8">
-                <h1 class="text-3xl md:text-4xl font-bold mb-2">Temukan Lomba Terbaik</h1>
-                <p class="text-blue-100 text-lg mb-4">Ikuti kompetisi sesuai minat dan kemampuan Anda</p>
-                <div class="flex flex-wrap gap-2">
-                    <span class="bg-blue-500 bg-opacity-30 px-3 py-1 rounded-full text-sm">
-                        <i class="fas fa-trophy mr-1"></i>500+ Lomba
-                    </span>
-                    <span class="bg-blue-500 bg-opacity-30 px-3 py-1 rounded-full text-sm">
-                        <i class="fas fa-users mr-1"></i>10,000+ Peserta
-                    </span>
-                    <span class="bg-blue-500 bg-opacity-30 px-3 py-1 rounded-full text-sm">
-                        <i class="fas fa-award mr-1"></i>Rp 2M+ Hadiah
-                    </span>
-                </div>
+   <!-- Hero Section -->
+<div class="bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-teal-500/10 rounded-2xl p-8 mb-8 border border-green-200/50 backdrop-blur-sm">
+    <div class="flex flex-col md:flex-row items-center justify-between">
+        <div class="mb-6 md:mb-0 md:mr-8">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 text-gray-800">Temukan Lomba Terbaik</h1>
+            <p class="text-gray-600 text-lg mb-4">Ikuti kompetisi sesuai minat dan kemampuan Anda</p>
+            <div class="flex flex-wrap gap-2">
+                <span class="bg-green-500/20 px-3 py-1 rounded-full text-sm text-green-800">
+                    <i class="fas fa-trophy mr-1 text-green-600"></i>{{ $competitions->total() ?? 0 }}+ Lomba
+                </span>
+                @php
+                    $totalParticipants = $competitions->sum('registrations_count') ?? 0;
+                @endphp
+                <span class="bg-emerald-500/20 px-3 py-1 rounded-full text-sm text-emerald-800">
+                    <i class="fas fa-users mr-1 text-emerald-600"></i>{{ number_format($totalParticipants) }}+ Peserta
+                </span>
+                <span class="bg-teal-500/20 px-3 py-1 rounded-full text-sm text-teal-800">
+                    <i class="fas fa-award mr-1 text-teal-600"></i>Rp 2M+ Hadiah
+                </span>
             </div>
-            <div class="bg-white bg-opacity-20 p-4 rounded-xl backdrop-blur-sm">
-                <p class="text-sm mb-2">Rekomendasi untuk Anda:</p>
-                <div class="flex items-center">
-                    <i class="fas fa-lightbulb text-yellow-300 text-2xl mr-3"></i>
-                    <div>
-                        <p class="font-semibold">Bergabunglah dengan komunitas</p>
-                        <p class="text-sm text-blue-100">Tingkatkan skill & jaringan</p>
-                    </div>
+        </div>
+        <div class="bg-white/80 p-4 rounded-xl backdrop-blur-sm border border-green-200/60">
+            <p class="text-sm mb-2 text-gray-600">Rekomendasi untuk Anda:</p>
+            <div class="flex items-center">
+                <i class="fas fa-lightbulb text-green-500 text-2xl mr-3"></i>
+                <div>
+                    <p class="font-semibold text-gray-800">Bergabunglah dengan komunitas</p>
+                    <p class="text-sm text-gray-600">Tingkatkan skill & jaringan</p>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
     <!-- Search & Filter Section -->
     <div class="bg-white rounded-xl shadow-md p-6 mb-8">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="flex-1">
-                <div class="relative">
-                    <input type="text" 
-                           id="search-input"
-                           placeholder="Cari lomba berdasarkan judul, kategori, atau penyelenggara..." 
-                           class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
-                        <i class="fas fa-search"></i>
+        <form action="{{ route('user.competitions.index') }}" method="GET" id="filter-form">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex-1">
+                    <div class="relative">
+                        <input type="text" 
+                               name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Cari lomba berdasarkan judul, kategori, atau penyelenggara..." 
+                               class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        @if(request('search'))
+                        <button type="button" id="clear-search" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        @endif
                     </div>
-                    <button type="button" id="clear-search" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 hidden">
-                        <i class="fas fa-times"></i>
-                    </button>
+                </div>
+                <div class="flex gap-3">
+                    <select name="category" class="border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">Semua Kategori</option>
+                        @foreach($categories ?? [] as $category)
+                            <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <select name="sort" class="border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>Terbaru</option>
+                        <option value="popular" {{ request('sort') == 'popular' ? 'selected' : '' }}>Terpopuler</option>
+                        <option value="deadline" {{ request('sort') == 'deadline' ? 'selected' : '' }}>Deadline Terdekat</option>
+                        <option value="free" {{ request('sort') == 'free' ? 'selected' : '' }}>Gratis</option>
+                    </select>
                 </div>
             </div>
-            <div class="flex gap-3">
-                <select id="category-filter" class="border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">Semua Kategori</option>
-                    @foreach(\App\Models\Category::where('is_active', true)->get() as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
-                <select id="sort-by" class="border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="latest">Terbaru</option>
-                    <option value="popular">Terpopuler</option>
-                    <option value="deadline">Deadline Terdekat</option>
-                    <option value="free">Gratis</option>
-                </select>
-            </div>
-        </div>
+        </form>
     </div>
+
+    <!-- Active Filters Badges -->
+    @if(request()->anyFilled(['search', 'category', 'sort']))
+    <div class="mb-6 flex flex-wrap gap-2 items-center">
+        <span class="text-sm font-medium text-gray-700">Filter Aktif:</span>
+        
+        @if(request('search'))
+        <span class="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full flex items-center">
+            Pencarian: "{{ request('search') }}"
+            <a href="{{ route('user.competitions.index', array_merge(request()->except('search'))) }}" 
+               class="ml-2 text-blue-600 hover:text-blue-800">
+                <i class="fas fa-times"></i>
+            </a>
+        </span>
+        @endif
+
+        @if(request('category') && request('category') != '')
+            @php 
+                $selectedCategory = $categories->find(request('category'));
+            @endphp
+            @if($selectedCategory)
+            <span class="bg-green-100 text-green-800 text-sm px-3 py-1 rounded-full flex items-center">
+                Kategori: {{ $selectedCategory->name }}
+                <a href="{{ route('user.competitions.index', array_merge(request()->except('category'))) }}" 
+                   class="ml-2 text-green-600 hover:text-green-800">
+                    <i class="fas fa-times"></i>
+                </a>
+            </span>
+            @endif
+        @endif
+
+        @if(request('sort') && request('sort') != 'latest')
+            @php
+                $sortLabels = [
+                    'popular' => 'Terpopuler',
+                    'deadline' => 'Deadline Terdekat',
+                    'free' => 'Gratis'
+                ];
+            @endphp
+            <span class="bg-purple-100 text-purple-800 text-sm px-3 py-1 rounded-full flex items-center">
+                Urutkan: {{ $sortLabels[request('sort')] ?? request('sort') }}
+                <a href="{{ route('user.competitions.index', array_merge(request()->except('sort'))) }}" 
+                   class="ml-2 text-purple-600 hover:text-purple-800">
+                    <i class="fas fa-times"></i>
+                </a>
+            </span>
+        @endif
+
+        @if(request()->anyFilled(['search', 'category', 'sort']))
+        <a href="{{ route('user.competitions.index') }}" 
+           class="text-sm text-gray-600 hover:text-gray-900 hover:underline">
+            <i class="fas fa-redo mr-1"></i>Reset Semua
+        </a>
+        @endif
+    </div>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
         <!-- Main Content -->
@@ -96,92 +162,102 @@
                     <div id="competitions-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         @foreach($competitions as $competition)
                             <div class="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow duration-300">
-                                <!-- Image -->
-                                <div class="relative h-48 bg-gray-100">
+                                <!-- Image dengan aspect ratio 3:4 -->
+                                <div class="relative">
                                     <a href="{{ route('user.competitions.show', $competition->id) }}">
-                                        <img src="{{ $competition->poster ? $competition->image_url : asset('images/default-competition.jpg') }}" 
-                                             alt="{{ $competition->title }}"
-                                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                                        <div class="aspect-[3/4] relative overflow-hidden">
+                                            <img src="{{ $competition->poster ? $competition->image_url : asset('images/default-competition.jpg') }}" 
+                                                 alt="{{ $competition->title }}"
+                                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                                            
+                                            <!-- Status Badge -->
+                                            <div class="absolute top-3 left-3">
+                                                @php
+                                                    $now = now();
+                                                    if ($competition->registration_end && $now->greaterThan($competition->registration_end)) {
+                                                        $badgeClass = 'bg-gray-800 text-white';
+                                                        $badgeText = 'SELESAI';
+                                                    } else {
+                                                        $daysLeft = $now->diffInDays($competition->registration_end, false);
+                                                        if ($daysLeft <= 3 && $daysLeft > 0) {
+                                                            $badgeClass = 'bg-red-600 text-white animate-pulse';
+                                                            $badgeText = 'H-' . $daysLeft;
+                                                        } else {
+                                                            $badgeClass = 'bg-green-600 text-white';
+                                                            $badgeText = 'BUKA';
+                                                        }
+                                                    }
+                                                @endphp
+                                                <span class="px-3 py-1.5 rounded-lg text-sm font-bold {{ $badgeClass }} shadow">
+                                                    {{ $badgeText }}
+                                                </span>
+                                            </div>
+                                            
+                                            <!-- Category Badge -->
+                                            <div class="absolute top-3 right-3">
+                                                <span class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-bold shadow">
+                                                    <i class="fas fa-tag mr-1"></i>
+                                                    {{ $competition->category->name ?? 'Umum' }}
+                                                </span>
+                                            </div>
+                                        </div>
                                     </a>
-                                    
-                                    <!-- Status Badge -->
-                                    <div class="absolute top-3 left-3">
-                                        @php
-                                            $now = now();
-                                            if ($competition->registration_end && $now->greaterThan($competition->registration_end)) {
-                                                $badgeClass = 'bg-gray-800 text-white';
-                                                $badgeText = 'SELESAI';
-                                            } else {
-                                                $daysLeft = $now->diffInDays($competition->registration_end, false);
-                                                if ($daysLeft <= 3 && $daysLeft > 0) {
-                                                    $badgeClass = 'bg-red-600 text-white animate-pulse';
-                                                    $badgeText = 'H-' . $daysLeft;
-                                                } else {
-                                                    $badgeClass = 'bg-green-600 text-white';
-                                                    $badgeText = 'BUKA';
-                                                }
-                                            }
-                                        @endphp
-                                        <span class="px-3 py-1 rounded-full text-xs font-bold {{ $badgeClass }} shadow">
-                                            {{ $badgeText }}
-                                        </span>
-                                    </div>
-                                    
-                                    <!-- Category Badge -->
-                                    <div class="absolute top-3 right-3">
-                                        <span class="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-semibold shadow">
-                                            {{ $competition->category->name ?? 'Umum' }}
-                                        </span>
-                                    </div>
                                 </div>
                                 
                                 <!-- Content -->
                                 <div class="p-5">
                                     <div class="flex justify-between items-start mb-3">
-                                        <div>
+                                        <div class="flex-1 min-w-0">
                                             <a href="{{ route('user.competitions.show', $competition->id) }}" 
-                                               class="text-lg font-bold text-gray-800 hover:text-blue-600 line-clamp-2">
+                                               class="text-lg font-bold text-gray-800 hover:text-blue-600 line-clamp-2 block">
                                                 {{ $competition->title }}
                                             </a>
-                                            <p class="text-sm text-gray-600 mt-1">
+                                            <p class="text-sm text-gray-600 mt-1 truncate">
                                                 <i class="fas fa-building mr-1"></i>
                                                 {{ $competition->mitra->organization ?? $competition->mitra->name }}
                                             </p>
                                         </div>
                                         @if(in_array($competition->id, $userRegistrations))
-                                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold flex-shrink-0 ml-2">
                                                 <i class="fas fa-check-circle mr-1"></i>Terdaftar
                                             </span>
                                         @endif
                                     </div>
                                     
+                                    <!-- Badges -->
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        <span class="inline-flex items-center px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">
+                                            <i class="fas {{ $competition->type == 'online' ? 'fa-globe' : 'fa-map-marker-alt' }} mr-1 text-xs"></i>
+                                            {{ ucfirst($competition->type) }}
+                                        </span>
+                                        <span class="inline-flex items-center px-2 py-1 {{ $competition->is_free ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }} text-xs rounded-full">
+                                            <i class="fas {{ $competition->is_free ? 'fa-gift' : 'fa-money-bill-wave' }} mr-1 text-xs"></i>
+                                            {{ $competition->formatted_fee }}
+                                        </span>
+                                    </div>
+                                    
                                     <div class="flex items-center justify-between mb-4">
                                         <div class="flex items-center text-sm text-gray-600">
                                             <i class="fas fa-calendar-alt mr-2"></i>
-                                            <span>{{ $competition->formatted_registration_end }}</span>
+                                            <span class="truncate">{{ $competition->formatted_registration_end }}</span>
                                         </div>
-                                        <div class="text-sm font-semibold {{ $competition->is_free ? 'text-green-600' : 'text-red-600' }}">
-                                            {{ $competition->formatted_fee }}
+                                        <div class="flex items-center text-sm text-gray-600">
+                                            <i class="fas fa-users mr-2"></i>
+                                            <span>{{ $competition->registrations_count ?? 0 }}</span>
                                         </div>
                                     </div>
                                     
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex items-center text-sm text-gray-600">
-                                            <i class="fas fa-users mr-2"></i>
-                                            <span>{{ $competition->registrations_count ?? 0 }} peserta</span>
-                                        </div>
-                                        <div class="flex space-x-2">
-                                            <a href="{{ route('user.competitions.show', $competition->id) }}" 
-                                               class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
-                                                <i class="fas fa-eye mr-1"></i>Detail
+                                    <div class="flex space-x-2">
+                                        <a href="{{ route('user.competitions.show', $competition->id) }}" 
+                                           class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-center text-sm">
+                                            <i class="fas fa-eye mr-1"></i>Detail
+                                        </a>
+                                        @if(!in_array($competition->id, $userRegistrations) && $competition->registration_status == 'open')
+                                            <a href="{{ route('user.competitions.show', $competition->id) }}#registration-form" 
+                                               class="flex-1 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition font-medium text-center text-sm">
+                                                <i class="fas fa-user-plus mr-1"></i>Daftar
                                             </a>
-                                            @if(!in_array($competition->id, $userRegistrations) && $competition->registration_status == 'open')
-                                                <a href="{{ route('user.competitions.show', $competition->id) }}#registration-form" 
-                                                   class="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition font-medium">
-                                                    <i class="fas fa-user-plus mr-1"></i>Daftar
-                                                </a>
-                                            @endif
-                                        </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -190,16 +266,16 @@
                     
                     <!-- Pagination -->
                     <div class="mt-8">
-                        {{ $competitions->links() }}
+                        {{ $competitions->withQueryString()->links() }}
                     </div>
                 @else
                     <div class="bg-white rounded-xl shadow-md p-12 text-center">
                         <i class="fas fa-search text-gray-300 text-5xl mb-4"></i>
                         <h3 class="text-xl font-semibold text-gray-700 mb-2">Tidak ada lomba ditemukan</h3>
                         <p class="text-gray-500 mb-6">Coba gunakan kata kunci lain atau filter yang berbeda.</p>
-                        <button type="button" id="reset-filters" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
-                            <i class="fas fa-redo mr-2"></i>Reset Filter
-                        </button>
+                        <a href="{{ route('user.competitions.index') }}" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium inline-block">
+                            <i class="fas fa-redo mr-2"></i>Tampilkan Semua Lomba
+                        </a>
                     </div>
                 @endif
             </div>
@@ -272,44 +348,6 @@
                 </div>
             </div>
             @endif
-            
-            <!-- Quick Stats -->
-            <div class="bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl shadow-md p-6 text-white">
-                <h3 class="text-lg font-bold mb-4">Statistik Cepat</h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center">
-                        <span class="text-blue-100">Total Lomba Aktif</span>
-                        <span class="font-bold text-xl">{{ $competitions->total() }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-blue-100">Lomba Gratis</span>
-                        <span class="font-bold text-xl">
-                            {{ $competitions->where('fee', 0)->count() }}
-                        </span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-blue-100">Pendaftaran Anda</span>
-                        <span class="font-bold text-xl">{{ count($userRegistrations) }}</span>
-                    </div>
-                </div>
-                <div class="mt-6 pt-6 border-t border-blue-400 border-opacity-30">
-                    <p class="text-sm text-blue-100 mb-2">Tips Bergabung:</p>
-                    <ul class="text-xs space-y-1">
-                        <li class="flex items-center">
-                            <i class="fas fa-check-circle mr-2 text-green-300"></i>
-                            Periksa persyaratan dengan teliti
-                        </li>
-                        <li class="flex items-center">
-                            <i class="fas fa-check-circle mr-2 text-green-300"></i>
-                            Siapkan dokumen yang dibutuhkan
-                        </li>
-                        <li class="flex items-center">
-                            <i class="fas fa-check-circle mr-2 text-green-300"></i>
-                            Daftar sebelum deadline
-                        </li>
-                    </ul>
-                </div>
-            </div>
         </div>
     </div>
 </div>
@@ -332,6 +370,17 @@
 
 .flex-1 {
     flex: 1 1 0%;
+}
+
+/* Poster vertikal dengan aspect ratio 3:4 */
+.aspect-\[3\/4\] {
+    aspect-ratio: 3/4;
+}
+
+.aspect-\[3\/4\] img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
 }
 
 /* Custom pagination */
@@ -378,61 +427,57 @@
 .animate-pulse {
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .grid-cols-1 {
+        grid-template-columns: 1fr;
+    }
+    
+    .md\:grid-cols-2 {
+        grid-template-columns: repeat(1, 1fr);
+    }
+}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Search functionality
-    const searchInput = document.getElementById('search-input');
-    const clearSearch = document.getElementById('clear-search');
+    // Form filter
+    const filterForm = document.getElementById('filter-form');
+    const searchInput = filterForm.querySelector('input[name="search"]');
+    const categorySelect = filterForm.querySelector('select[name="category"]');
+    const sortSelect = filterForm.querySelector('select[name="sort"]');
+    const clearSearchBtn = document.getElementById('clear-search');
     
-    if (searchInput) {
-        // Show clear button when typing
-        searchInput.addEventListener('input', function() {
-            if (this.value.trim() !== '') {
-                clearSearch.classList.remove('hidden');
-            } else {
-                clearSearch.classList.add('hidden');
-            }
+    // Auto submit when category or sort changes
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            filterForm.submit();
         });
-        
-        // Clear search
-        clearSearch.addEventListener('click', function() {
+    }
+    
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            filterForm.submit();
+        });
+    }
+    
+    // Clear search button
+    if (clearSearchBtn) {
+        clearSearchBtn.addEventListener('click', function() {
             searchInput.value = '';
-            clearSearch.classList.add('hidden');
-            searchInput.focus();
+            filterForm.submit();
         });
-        
-        // Debounce search
-        let debounceTimer;
+    }
+    
+    // Debounce search input
+    let searchTimer;
+    if (searchInput) {
         searchInput.addEventListener('input', function() {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-                filterCompetitions();
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                filterForm.submit();
             }, 500);
-        });
-    }
-    
-    // Filter functionality
-    const categoryFilter = document.getElementById('category-filter');
-    const sortBy = document.getElementById('sort-by');
-    const resetFilters = document.getElementById('reset-filters');
-    
-    if (categoryFilter) {
-        categoryFilter.addEventListener('change', filterCompetitions);
-    }
-    
-    if (sortBy) {
-        sortBy.addEventListener('change', filterCompetitions);
-    }
-    
-    if (resetFilters) {
-        resetFilters.addEventListener('click', function() {
-            if (searchInput) searchInput.value = '';
-            if (categoryFilter) categoryFilter.value = '';
-            if (sortBy) sortBy.value = 'latest';
-            if (clearSearch) clearSearch.classList.add('hidden');
-            filterCompetitions();
         });
     }
     
@@ -458,52 +503,6 @@ document.addEventListener('DOMContentLoaded', function() {
             competitionsContainer.classList.add('grid-cols-1');
         });
     }
-    
-    function filterCompetitions() {
-        // In a real application, this would make an AJAX request
-        console.log('Filtering competitions...');
-        // For now, just show a message
-        const searchTerm = searchInput ? searchInput.value : '';
-        const category = categoryFilter ? categoryFilter.value : '';
-        const sort = sortBy ? sortBy.value : 'latest';
-        
-        console.log('Search:', searchTerm);
-        console.log('Category:', category);
-        console.log('Sort:', sort);
-        
-        // In production, you would make an AJAX call here:
-        /*
-        fetch(`/user/competitions/filter?search=${encodeURIComponent(searchTerm)}&category=${category}&sort=${sort}`)
-            .then(response => response.json())
-            .then(data => {
-                // Update the competitions container with new HTML
-                competitionsContainer.innerHTML = data.html;
-            });
-        */
-    }
-    
-    // Initialize tooltips
-    const tooltips = document.querySelectorAll('[data-tooltip]');
-    tooltips.forEach(element => {
-        element.addEventListener('mouseenter', function() {
-            const tooltipText = this.getAttribute('data-tooltip');
-            const tooltip = document.createElement('div');
-            tooltip.className = 'absolute z-10 px-3 py-2 text-sm text-white bg-gray-900 rounded-lg shadow-lg';
-            tooltip.textContent = tooltipText;
-            tooltip.style.top = (this.offsetTop - 40) + 'px';
-            tooltip.style.left = (this.offsetLeft + this.offsetWidth/2) + 'px';
-            tooltip.style.transform = 'translateX(-50%)';
-            tooltip.id = 'dynamic-tooltip';
-            document.body.appendChild(tooltip);
-        });
-        
-        element.addEventListener('mouseleave', function() {
-            const tooltip = document.getElementById('dynamic-tooltip');
-            if (tooltip) {
-                tooltip.remove();
-            }
-        });
-    });
 });
 </script>
 @endsection

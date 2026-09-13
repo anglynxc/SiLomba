@@ -9,9 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class Authenticate extends Middleware
 {
-    /**
-     * Handle an incoming request.
-     */
+
     public function handle($request, Closure $next, ...$guards)
     {
         $this->authenticate($request, $guards);
@@ -19,9 +17,7 @@ class Authenticate extends Middleware
         return $next($request);
     }
 
-    /**
-     * Get the path the user should be redirected to when they are not authenticated.
-     */
+   
     protected function redirectTo(Request $request): ?string
     {
         if (!$request->expectsJson()) {

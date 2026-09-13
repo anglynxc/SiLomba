@@ -206,6 +206,283 @@
                 </div>
             </div>
 
+            <!-- Waktu Pelaksanaan -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Waktu Pelaksanaan</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Pendaftaran -->
+                    <div class="space-y-4">
+                        <h4 class="font-medium text-gray-700">Pendaftaran</h4>
+                        
+                        <div>
+                            <label for="registration_start" class="block text-sm font-medium text-gray-700 mb-1">
+                                Mulai <span class="text-red-500">*</span>
+                            </label>
+                            <input type="date" 
+                                   name="registration_start" 
+                                   id="registration_start"
+                                   value="{{ old('registration_start', $competition->registration_start ? $competition->registration_start->format('Y-m-d') : '') }}"
+                                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   required>
+                            @error('registration_start')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        
+                        <div>
+                            <label for="registration_end" class="block text-sm font-medium text-gray-700 mb-1">
+                                Selesai <span class="text-red-500">*</span>
+                            </label>
+                            <input type="date" 
+                                   name="registration_end" 
+                                   id="registration_end"
+                                   value="{{ old('registration_end', $competition->registration_end ? $competition->registration_end->format('Y-m-d') : '') }}"
+                                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   required>
+                            @error('registration_end')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Pelaksanaan Lomba -->
+                    <div class="space-y-4">
+                        <h4 class="font-medium text-gray-700">Pelaksanaan Lomba</h4>
+                        
+                        <div>
+                            <label for="competition_start" class="block text-sm font-medium text-gray-700 mb-1">
+                                Mulai (opsional)
+                            </label>
+                            <input type="date" 
+                                   name="competition_start" 
+                                   id="competition_start"
+                                   value="{{ old('competition_start', $competition->competition_start ? $competition->competition_start->format('Y-m-d') : '') }}"
+                                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            @error('competition_start')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        
+                        <div>
+                            <label for="competition_end" class="block text-sm font-medium text-gray-700 mb-1">
+                                Selesai (opsional)
+                            </label>
+                            <input type="date" 
+                                   name="competition_end" 
+                                   id="competition_end"
+                                   value="{{ old('competition_end', $competition->competition_end ? $competition->competition_end->format('Y-m-d') : '') }}"
+                                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            @error('competition_end')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lokasi & Biaya -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Lokasi & Biaya</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Tipe & Lokasi -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="type" class="block text-sm font-medium text-gray-700 mb-1">
+                                Tipe Lomba <span class="text-red-500">*</span>
+                            </label>
+                            <select name="type" 
+                                    id="type"
+                                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    required
+                                    onchange="toggleLocationField()">
+                                <option value="">Pilih Tipe</option>
+                                <option value="online" {{ old('type', $competition->type) == 'online' ? 'selected' : '' }}>Online</option>
+                                <option value="offline" {{ old('type', $competition->type) == 'offline' ? 'selected' : '' }}>Offline</option>
+                                <option value="hybrid" {{ old('type', $competition->type) == 'hybrid' ? 'selected' : '' }}>Hybrid</option>
+                            </select>
+                            @error('type')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div id="location-field" class="{{ in_array(old('type', $competition->type), ['offline', 'hybrid']) ? 'block' : 'hidden' }}">
+                            <label for="location" class="block text-sm font-medium text-gray-700 mb-1">
+                                Lokasi <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" 
+                                   name="location" 
+                                   id="location"
+                                   value="{{ old('location', $competition->location) }}"
+                                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="Contoh: Universitas Brawijaya, Gedung A">
+                            @error('location')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Biaya & Website -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="fee" class="block text-sm font-medium text-gray-700 mb-1">
+                                Biaya Pendaftaran <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-gray-500">Rp</span>
+                                </div>
+                                <input type="number" 
+                                       name="fee" 
+                                       id="fee"
+                                       value="{{ old('fee', $competition->fee) }}"
+                                       min="0"
+                                       step="1000"
+                                       class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                       required>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Masukkan 0 untuk lomba gratis</p>
+                            @error('fee')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="website" class="block text-sm font-medium text-gray-700 mb-1">
+                                Website/Link Pendaftaran (opsional)
+                            </label>
+                            <input type="url" 
+                                   name="website" 
+                                   id="website"
+                                   value="{{ old('website', $competition->website) }}"
+                                   class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   placeholder="https://example.com">
+                            @error('website')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peserta -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Peserta</h3>
+                
+                <div class="max-w-xs">
+                    <label for="max_participants" class="block text-sm font-medium text-gray-700 mb-1">
+                        Maksimal Peserta (opsional)
+                    </label>
+                    <input type="number" 
+                           name="max_participants" 
+                           id="max_participants"
+                           value="{{ old('max_participants', $competition->max_participants) }}"
+                           min="1"
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           placeholder="Kosongkan untuk tidak terbatas">
+                    <p class="text-xs text-gray-500 mt-1">Biarkan kosong jika tidak ada batasan jumlah peserta</p>
+                    @error('max_participants')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Informasi Pembayaran -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">Informasi Pembayaran</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Metode Pembayaran -->
+                    <div>
+                        <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-1">
+                            Metode Pembayaran <span class="text-red-500">*</span>
+                        </label>
+                        <select name="payment_method" 
+                                id="payment_method"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                required>
+                            <option value="">Pilih Metode</option>
+                            <option value="bank" {{ old('payment_method', $competition->payment_method) == 'bank' ? 'selected' : '' }}>Transfer Bank</option>
+                            <option value="dana" {{ old('payment_method', $competition->payment_method) == 'dana' ? 'selected' : '' }}>DANA</option>
+                            <option value="gopay" {{ old('payment_method', $competition->payment_method) == 'gopay' ? 'selected' : '' }}>GoPay</option>
+                            <option value="ovo" {{ old('payment_method', $competition->payment_method) == 'ovo' ? 'selected' : '' }}>OVO</option>
+                        </select>
+                        @error('payment_method')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Nomor Telepon Penyelenggara -->
+                    <div>
+                        <label for="organizer_phone" class="block text-sm font-medium text-gray-700 mb-1">
+                            Nomor Telepon Penyelenggara <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" 
+                               name="organizer_phone" 
+                               id="organizer_phone"
+                               value="{{ old('organizer_phone', $competition->organizer_phone) }}"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               required
+                               placeholder="Contoh: 081234567890">
+                        @error('organizer_phone')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- Nama dan Nomor Rekening/Account -->
+                <div class="grid md:grid-cols-2 gap-6 mt-4">
+                    <div>
+                        <label for="payment_account_name" class="block text-sm font-medium text-gray-700 mb-1">
+                            Nama Rekening/Account <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               name="payment_account_name" 
+                               id="payment_account_name"
+                               value="{{ old('payment_account_name', $competition->payment_account_name) }}"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               required
+                               placeholder="Contoh: John Doe">
+                        @error('payment_account_name')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="payment_account_number" class="block text-sm font-medium text-gray-700 mb-1">
+                            Nomor Rekening/Account <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               name="payment_account_number" 
+                               id="payment_account_number"
+                               value="{{ old('payment_account_number', $competition->payment_account_number) }}"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               required
+                               placeholder="Contoh: 1234567890">
+                        @error('payment_account_number')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- Instruksi Pembayaran -->
+                <div class="mt-4">
+                    <label for="payment_instructions" class="block text-sm font-medium text-gray-700 mb-1">
+                        Instruksi Pembayaran (opsional)
+                    </label>
+                    <textarea name="payment_instructions" 
+                              id="payment_instructions" 
+                              rows="3"
+                              class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                              placeholder="Contoh: Transfer ke BCA 1234567890 a.n John Doe. Konfirmasi pembayaran via WhatsApp 081234567890">{{ old('payment_instructions', $competition->payment_instructions) }}</textarea>
+                    <p class="text-xs text-gray-500 mt-1">Berikan instruksi jelas untuk peserta</p>
+                    @error('payment_instructions')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
             <!-- Tombol Aksi -->
             <div class="pt-6 border-t">
                 <div class="flex justify-end space-x-3">
@@ -228,26 +505,79 @@
     </form>
 </div>
 
-
 <script>
     // Toggle location field based on competition type
-    document.addEventListener('DOMContentLoaded', function() {
-        const typeSelect = document.querySelector('select[name="type"]');
+    function toggleLocationField() {
+        const type = document.getElementById('type');
         const locationField = document.getElementById('location-field');
-
-        function toggleLocationField() {
-            if (typeSelect.value && typeSelect.value !== 'online') {
+        const locationInput = document.getElementById('location');
+        
+        if (type && locationField) {
+            const selectedType = type.value;
+            
+            if (selectedType === 'offline' || selectedType === 'hybrid') {
                 locationField.classList.remove('hidden');
+                locationField.classList.add('block');
+                if (locationInput) locationInput.required = true;
             } else {
+                locationField.classList.remove('block');
                 locationField.classList.add('hidden');
+                if (locationInput) {
+                    locationInput.required = false;
+                }
             }
         }
+    }
 
-        if (typeSelect) {
-            typeSelect.addEventListener('change', toggleLocationField);
-            // Initial check
-            toggleLocationField();
-        }
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleLocationField();
     });
+
+    // Image preview
+    function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById('image-preview');
+        const previewImg = document.getElementById('preview-img');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            
+            // Size validation
+            if (file.size > maxSize) {
+                alert(`File terlalu besar (${(file.size/1024/1024).toFixed(2)}MB). Maksimal 5MB.`);
+                input.value = '';
+                return;
+            }
+            
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+            
+            // File info
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+        }
+    }
+
+    function removeImage() {
+        document.getElementById('poster').value = '';
+        document.getElementById('image-preview').classList.add('hidden');
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
 </script>
 @endsection

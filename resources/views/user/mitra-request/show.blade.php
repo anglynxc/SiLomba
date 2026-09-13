@@ -1,7 +1,7 @@
 {{-- resources/views/user/mitra-request/show.blade.php --}}
 @extends('layouts.user')
 
-@section('title', 'Status Pengajuan Mitra - siLomba')
+@section('title', 'Status Pengajuan Mitra - SiLomba')
 
 @section('content')
 <div class="max-w-4xl mx-auto">

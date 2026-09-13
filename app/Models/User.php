@@ -124,7 +124,6 @@ class User extends Authenticatable
         return $this->isAdmin() || $this->isMitra();
     }
 
-    // AVATAR URL
     public function getAvatarUrlAttribute()
     {
         // Jika tidak ada avatar, return default
@@ -132,19 +131,15 @@ class User extends Authenticatable
             return $this->generateDefaultAvatar();
         }
         
-        // Jika avatar adalah URL Cloudinary
         if (str_contains($this->avatar, 'res.cloudinary.com')) {
-            // Optimize Cloudinary URL
             return $this->optimizeCloudinaryUrl($this->avatar);
         }
         
-        // Jika avatar adalah URL eksternal lain
         if (filter_var($this->avatar, FILTER_VALIDATE_URL)) {
             return $this->avatar;
         }
         
-        // Jika avatar adalah path lokal (OLD SYSTEM)
-        // Hapus dari storage lokal dan generate default
+        
         \Log::warning('Local avatar found for user ' . $this->id . ': ' . $this->avatar);
         
         // Coba hapus file lokal

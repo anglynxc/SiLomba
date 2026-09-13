@@ -106,23 +106,33 @@
 </div>
 @else
 <!-- Empty State for My Competitions -->
-<div class="bg-gradient-to-r from-gray-50 to-white rounded-2xl shadow-lg p-8 text-center mb-8">
+<div class="bg-gradient-to-r from-green-50/40 to-emerald-50/20 rounded-2xl shadow-lg p-8 text-center mb-8 border border-green-100">
     <div class="mb-6">
-        <div class="w-24 h-24 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="fas fa-trophy text-4xl text-gray-400"></i>
+        <!-- Icon dengan efek glow -->
+        <div class="relative mb-4">
+            <div class="absolute inset-0 w-24 h-24 bg-gradient-to-r from-green-300/30 to-emerald-300/30 rounded-full blur-xl mx-auto"></div>
+            <div class="relative w-20 h-20 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center mx-auto border border-green-200">
+                <i class="fas fa-trophy text-3xl text-green-600"></i>
+            </div>
         </div>
+        
+        <!-- Text Content -->
         <h3 class="text-2xl font-bold text-gray-800 mb-2">Belum Ada Lomba yang Diikuti</h3>
         <p class="text-gray-600 mb-6 max-w-md mx-auto">Mulai petualangan kompetisi Anda dengan mendaftar lomba pertama!</p>
+        
         <a href="{{ route('public.competitions.index') }}" 
-           class="inline-flex items-center bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-3 px-6 rounded-lg transition duration-200 shadow-md hover:shadow-lg">
-            <i class="fas fa-rocket mr-2"></i> Jelajahi Lomba Sekarang
+           class="group inline-flex items-center bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 text-green-800 hover:text-green-900 font-medium py-3 px-8 rounded-xl transition-all duration-300 border border-green-300/50 hover:border-green-400/70 shadow-sm hover:shadow-md hover:-translate-y-0.5">
+            <i class="fas fa-rocket mr-3 text-green-700 group-hover:rotate-12 transition-transform duration-300"></i>
+            Jelajahi Lomba Sekarang
+            <i class="fas fa-arrow-right ml-3 text-xs group-hover:translate-x-2 transition-transform duration-300"></i>
         </a>
     </div>
-</div>
+    
+
 @endif
 
 <!-- Quick Tips Section -->
-<div class="bg-white rounded-2xl shadow-lg p-6">
+<div class="rounded-2xl  p-6">
     <h2 class="text-2xl font-bold text-gray-800 mb-6">💡 Tips Sukses Mengikuti Lomba</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-blue-50 rounded-xl p-5 border border-blue-100">

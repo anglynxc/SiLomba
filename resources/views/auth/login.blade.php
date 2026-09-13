@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Login - siLomba')
+@section('title', 'Login - SiLomba')
 
 @section('content')
     <h2 class="text-2xl font-bold text-center text-gray-800 mb-2">Login ke Akun</h2>
@@ -65,10 +65,11 @@
         
         <!-- Submit Button -->
         <button type="submit" 
-                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 px-4 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition duration-200 shadow-md hover:shadow-lg">
+                class="w-full bg-gradient-to-r from-green-600 to-green-700 text-white py-3 px-4 rounded-lg font-semibold hover:from-green-700 hover:to-green-800 transition duration-200 shadow-md hover:shadow-lg">
             <i class="fas fa-sign-in-alt mr-2"></i>
             Login
         </button>
+
         
         <!-- Register Link -->
         <div class="mt-6 text-center text-sm text-gray-600">

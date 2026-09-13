@@ -10,15 +10,10 @@ use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
-    /**
-     * Menampilkan daftar kategori dengan fitur pencarian
-     */
     public function index(Request $request)
     {
-        // Query dasar dengan count kompetisi
         $query = Category::withCount('competitions')->latest();
         
-        // Fitur pencarian
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -28,13 +23,10 @@ class CategoryController extends Controller
             });
         }
         
-        // Pagination
         $categories = $query->paginate(10);
         
-        // Total kompetisi
         $totalCompetitions = \App\Models\Competition::count();
         
-        // Kategori paling populer (dengan lomba terbanyak)
         $mostPopularCategory = Category::withCount('competitions')
             ->having('competitions_count', '>', 0)
             ->orderBy('competitions_count', 'desc')
@@ -49,17 +41,11 @@ class CategoryController extends Controller
         ));
     }
 
-    /**
-     * Menampilkan form untuk membuat kategori baru
-     */
     public function create()
     {
         return view('admin.categories.create');
     }
 
-    /**
-     * Menyimpan kategori baru ke database
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -74,7 +60,6 @@ class CategoryController extends Controller
             try {
                 $uploadedFile = $request->file('icon');
                 
-                // Upload ke Cloudinary
                 $cloudinary = new \Cloudinary\Cloudinary(env('CLOUDINARY_URL'));
                 $uploadResult = $cloudinary->uploadApi()->upload(
                     $uploadedFile->getRealPath(),
@@ -87,7 +72,6 @@ class CategoryController extends Controller
                 $iconUrl = $uploadResult['secure_url'];
                 
             } catch (\Exception $e) {
-                // Fallback ke local storage jika Cloudinary error
                 $iconPath = $request->file('icon')->store('categories', 'public');
                 $iconUrl = Storage::url($iconPath);
             }
@@ -105,9 +89,6 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil dibuat!');
     }
 
-    /**
-     * Menampilkan detail kategori
-     */
     public function show($id)
     {
         $category = Category::withCount('competitions')
@@ -119,18 +100,12 @@ class CategoryController extends Controller
         return view('admin.categories.show', compact('category'));
     }
 
-    /**
-     * Menampilkan form untuk mengedit kategori
-     */
     public function edit($id)
     {
         $category = Category::findOrFail($id);
         return view('admin.categories.edit', compact('category'));
     }
 
-    /**
-     * Mengupdate kategori di database
-     */
     public function update(Request $request, $id)
     {
         $category = Category::findOrFail($id);
@@ -151,7 +126,6 @@ class CategoryController extends Controller
 
         if ($request->hasFile('icon')) {
             try {
-                // Upload ke Cloudinary
                 $uploadedFile = $request->file('icon');
                 $cloudinary = new \Cloudinary\Cloudinary(env('CLOUDINARY_URL'));
                 $uploadResult = $cloudinary->uploadApi()->upload(
@@ -165,7 +139,6 @@ class CategoryController extends Controller
                 $updateData['icon'] = $uploadResult['secure_url'];
                 
             } catch (\Exception $e) {
-                // Fallback ke local storage
                 if ($category->icon && str_contains($category->icon, 'storage/')) {
                     $oldIconPath = str_replace('/storage/', '', $category->icon);
                     Storage::disk('public')->delete($oldIconPath);
@@ -182,14 +155,10 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil diupdate!');
     }
 
-    /**
-     * Menghapus kategori dari database
-     */
     public function destroy($id)
     {
         $category = Category::findOrFail($id);
         
-        // Cek apakah kategori masih digunakan oleh lomba
         if ($category->competitions()->count() > 0) {
             return back()->with('error', 
                 'Tidak bisa menghapus kategori karena masih ada lomba yang menggunakan kategori ini. ' .
@@ -202,9 +171,6 @@ class CategoryController extends Controller
         return back()->with('success', 'Kategori berhasil dihapus!');
     }
 
-    /**
-     * API untuk mendapatkan data kategori (opsional untuk autocomplete)
-     */
     public function apiCategories(Request $request)
     {
         $query = Category::query();
@@ -221,9 +187,6 @@ class CategoryController extends Controller
         return response()->json($categories);
     }
 
-    /**
-     * Mengubah status aktif/nonaktif kategori
-     */
     public function toggleStatus($id)
     {
         $category = Category::findOrFail($id);

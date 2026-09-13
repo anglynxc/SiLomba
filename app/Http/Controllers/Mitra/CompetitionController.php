@@ -18,7 +18,7 @@ class CompetitionController extends Controller
         $competitions = Competition::where('mitra_id', auth()->id())
             ->with('category')
             ->latest()
-            ->get();
+            ->paginate(10);
 
         return view('mitra.competitions.index', compact('competitions'));
     }
@@ -49,7 +49,6 @@ class CompetitionController extends Controller
             'max_participants' => 'nullable|integer|min:1',
         ]);
 
-        // Generate unique slug
         $slug = $this->generateUniqueSlug($request->title);
 
         DB::beginTransaction();
@@ -59,13 +58,11 @@ class CompetitionController extends Controller
             if ($request->hasFile('poster')) {
                 $file = $request->file('poster');
                 
-                // Validasi size lagi
-                if ($file->getSize() > 2 * 1024 * 1024) { // 2MB
+                if ($file->getSize() > 2 * 1024 * 1024) {
                     throw new \Exception('Ukuran file terlalu besar. Maksimal 2MB.');
                 }
                 
-                // ===== OPTION 1: CLOUDINARY DENGAN FALLBACK =====
-                $uploadMethod = $request->input('upload_method', 'cloudinary'); // Default Cloudinary
+                $uploadMethod = $request->input('upload_method', 'cloudinary');
                 
                 if ($uploadMethod === 'cloudinary') {
                     try {
@@ -77,11 +74,9 @@ class CompetitionController extends Controller
                             'error' => $cloudinaryError->getMessage()
                         ]);
                         
-                        // Fallback ke local storage
                         $posterUrl = $this->uploadToLocalStorage($file);
                     }
                 } else {
-                    // ===== OPTION 2: LANGSUNG LOCAL STORAGE =====
                     $posterUrl = $this->uploadToLocalStorage($file);
                 }
             }
@@ -131,7 +126,6 @@ class CompetitionController extends Controller
     {
         $competition = Competition::where('mitra_id', auth()->id())->findOrFail($id);
         
-        // Prevent editing if competition is active/completed
         if (in_array($competition->status, ['active', 'completed'])) {
             return back()->with('error', 'Tidak dapat mengedit lomba yang sedang aktif atau sudah selesai.');
         }
@@ -145,7 +139,6 @@ class CompetitionController extends Controller
     {
         $competition = Competition::where('mitra_id', auth()->id())->findOrFail($id);
 
-        // Prevent editing if competition is active/completed
         if (in_array($competition->status, ['active', 'completed'])) {
             return back()->with('error', 'Tidak dapat mengedit lomba yang sedang aktif atau sudah selesai.');
         }
@@ -156,7 +149,7 @@ class CompetitionController extends Controller
             'description' => 'required|string|min:100',
             'requirements' => 'required|string|min:50',
             'benefits' => 'required|string|min:50',
-            'poster' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Kurangi jadi 2MB
+            'poster' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'registration_start' => 'required|date',
             'registration_end' => 'required|date|after:registration_start',
             'competition_start' => 'nullable|date|after_or_equal:registration_start',
@@ -175,7 +168,6 @@ class CompetitionController extends Controller
 
         DB::beginTransaction();
         try {
-            // Handle poster upload
             if ($request->hasFile('poster')) {
                 $file = $request->file('poster');
                 
@@ -183,10 +175,8 @@ class CompetitionController extends Controller
                     throw new \Exception('Ukuran file terlalu besar. Maksimal 2MB.');
                 }
                 
-                // Hapus poster lama
                 $this->deleteOldPoster($competition->poster);
                 
-                // Upload baru dengan fallback
                 try {
                     $posterUrl = $this->uploadToCloudinaryWithRetry($file, 'silomba/competitions');
                 } catch (\Exception $e) {
@@ -199,13 +189,11 @@ class CompetitionController extends Controller
                 $competition->poster = $posterUrl;
             }
 
-            // Generate new slug if title changed
             $slug = $competition->slug;
             if ($competition->title !== $request->title) {
                 $slug = $this->generateUniqueSlug($request->title);
             }
 
-            // Determine status after update
             $newStatus = $competition->status;
             if ($competition->status === 'approved') {
                 $newStatus = 'pending';
@@ -253,12 +241,10 @@ class CompetitionController extends Controller
     {
         $competition = Competition::where('mitra_id', auth()->id())->findOrFail($id);
 
-        // Prevent deletion if there are registrations
         if ($competition->registrations()->exists()) {
             return back()->with('error', 'Tidak dapat menghapus lomba yang sudah memiliki pendaftaran.');
         }
 
-        // Hapus poster
         $this->deleteOldPoster($competition->poster);
         
         $competition->delete();
@@ -266,11 +252,6 @@ class CompetitionController extends Controller
         return back()->with('success', 'Lomba berhasil dihapus!');
     }
 
-    // ==================== HELPER METHODS ====================
-
-    /**
-     * Generate unique slug for competition
-     */
     private function generateUniqueSlug($title)
     {
         $slug = Str::slug($title);
@@ -284,9 +265,6 @@ class CompetitionController extends Controller
         return $slug;
     }
 
-    /**
-     * OPTION 1: Cloudinary upload dengan retry mechanism
-     */
     private function uploadToCloudinaryWithRetry($file, $folder = 'silomba', $maxRetries = 2)
     {
         $retryCount = 0;
@@ -294,11 +272,9 @@ class CompetitionController extends Controller
         
         while ($retryCount <= $maxRetries) {
             try {
-                // Set timeout berdasarkan retry
-                $timeout = 30 + ($retryCount * 10); // 30, 40, 50 detik
+                $timeout = 30 + ($retryCount * 10);
                 set_time_limit($timeout + 10);
                 
-                // Compress image untuk retry selanjutnya
                 $tempPath = $this->prepareImageForUpload($file, $retryCount);
                 
                 $cloudinary = new \Cloudinary\Cloudinary(env('CLOUDINARY_URL'));
@@ -312,7 +288,6 @@ class CompetitionController extends Controller
                     ]
                 );
                 
-                // Cleanup temp file
                 if ($tempPath !== $file->getRealPath()) {
                     @unlink($tempPath);
                 }
@@ -323,7 +298,6 @@ class CompetitionController extends Controller
                 $lastError = $e;
                 $retryCount++;
                 
-                // Cleanup temp file
                 if (isset($tempPath) && $tempPath !== $file->getRealPath() && file_exists($tempPath)) {
                     @unlink($tempPath);
                 }
@@ -334,31 +308,24 @@ class CompetitionController extends Controller
                 ]);
                 
                 if ($retryCount <= $maxRetries) {
-                    // Tunggu sebentar sebelum retry
                     sleep(1);
                 }
             }
         }
         
-        // Jika semua retry gagal
         throw new \Exception('Cloudinary upload gagal setelah ' . $maxRetries . ' kali percobaan: ' . $lastError->getMessage());
     }
 
-    /**
-     * Prepare image untuk upload (compress jika perlu)
-     */
     private function prepareImageForUpload($file, $retryCount = 0)
     {
         $originalPath = $file->getRealPath();
         $originalSize = $file->getSize();
         
-        // Jika file kecil (< 1MB) atau retry pertama, pakai original
         if ($originalSize < 1024 * 1024 || $retryCount === 0) {
             return $originalPath;
         }
         
-        // Untuk retry selanjutnya, compress lebih agresif
-        $quality = 80 - ($retryCount * 20); // 80%, 60%, 40%
+        $quality = 80 - ($retryCount * 20);
         if ($quality < 40) $quality = 40;
         
         try {
@@ -372,18 +339,14 @@ class CompetitionController extends Controller
                     $image = imagecreatefromjpeg($originalPath);
                     imagejpeg($image, $tempPath, $quality);
                     break;
-                    
                 case 'image/png':
                     $image = imagecreatefrompng($originalPath);
                     imagealphablending($image, false);
                     imagesavealpha($image, true);
-                    // PNG quality 0-9 (0 = no compression, 9 = max)
                     $pngQuality = 9 - round($quality / 10);
                     imagepng($image, $tempPath, $pngQuality);
                     break;
-                    
                 default:
-                    // Untuk format lain, copy saja
                     copy($originalPath, $tempPath);
                     break;
             }
@@ -408,19 +371,11 @@ class CompetitionController extends Controller
         }
     }
 
-    /**
-     * OPTION 2: Upload ke local storage
-     */
     private function uploadToLocalStorage($file)
     {
         try {
-            // Generate unique filename
             $filename = 'competition_' . time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
-            
-            // Simpan ke storage
             $path = $file->storeAs('competitions', $filename, 'public');
-            
-            // Return full URL
             return asset('storage/' . $path);
             
         } catch (\Exception $e) {
@@ -428,15 +383,11 @@ class CompetitionController extends Controller
         }
     }
 
-    /**
-     * Hapus poster lama
-     */
     private function deleteOldPoster($posterUrl)
     {
         if (!$posterUrl) return;
         
         try {
-            // Jika Cloudinary URL
             if (str_contains($posterUrl, 'cloudinary.com')) {
                 try {
                     $publicId = $this->extractPublicIdFromUrl($posterUrl);
@@ -447,9 +398,7 @@ class CompetitionController extends Controller
                 } catch (\Exception $e) {
                     Log::warning('Failed to delete Cloudinary image: ' . $e->getMessage());
                 }
-            }
-            // Jika local storage
-            elseif (str_contains($posterUrl, '/storage/')) {
+            } elseif (str_contains($posterUrl, '/storage/')) {
                 $path = str_replace(asset('storage/'), '', $posterUrl);
                 if (Storage::disk('public')->exists($path)) {
                     Storage::disk('public')->delete($path);
@@ -460,13 +409,9 @@ class CompetitionController extends Controller
         }
     }
 
-    /**
-     * Extract public_id dari Cloudinary URL
-     */
     private function extractPublicIdFromUrl($url)
     {
         try {
-            // Format: https://res.cloudinary.com/xxx/image/upload/v1234567/folder/filename.jpg
             $pattern = '/upload\/(?:v\d+\/)?(.+?)\.(?:jpg|jpeg|png|gif|webp)$/i';
             
             if (preg_match($pattern, $url, $matches)) {

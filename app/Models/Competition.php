@@ -81,10 +81,9 @@ class Competition extends Model
         'formatted_registration_start',
         'formatted_registration_end',
         'has_available_slots',
-        'homepage_slider_images', // TAMBAHKAN INI
+        'homepage_slider_images', 
     ];
 
-    // Relationships (tetap sama)
     public function mitra()
     {
         return $this->belongsTo(User::class, 'mitra_id');
@@ -115,7 +114,6 @@ class Competition extends Model
         return $this->belongsTo(User::class, 'rejected_by');
     }
 
-    // Scopes (tetap sama)
     public function scopeApproved($query)
     {
         return $query->where('status', 'approved');
@@ -189,7 +187,6 @@ class Competition extends Model
         return $query->where('registration_end', '<', now());
     }
 
-    // Accessors yang sudah ada (tetap sama)
     public function getIsRegistrationOpenAttribute()
     {
         if (!$this->registration_start || !$this->registration_end) {
@@ -324,25 +321,17 @@ class Competition extends Model
         return $approvedCount < $this->max_participants;
     }
 
-    // ========== SLIDER IMAGES METHODS ==========
-    
-    /**
-     * Accessor untuk homepage slider images
-     * Mengembalikan array URL gambar untuk slider homepage
-     */
+   
     public function getHomepageSliderImagesAttribute()
     {
         $images = [];
         
-        // 1. Prioritas: slider_images
         if ($this->hasSliderImages()) {
             $images = $this->slider_images_urls;
         }
-        // 2. Fallback: vertical_poster
         elseif ($this->hasVerticalPoster()) {
             $images = [$this->vertical_poster_url];
         }
-        // 3. Fallback: poster biasa
         elseif ($this->poster) {
             $images = [$this->image_url];
         }
@@ -350,9 +339,7 @@ class Competition extends Model
         return $images;
     }
 
-    /**
-     * Accessor untuk vertical poster URL
-     */
+   
     public function getVerticalPosterUrlAttribute()
     {
         if ($this->vertical_poster && str_contains($this->vertical_poster, 'res.cloudinary.com')) {
@@ -523,6 +510,16 @@ class Competition extends Model
             'ended' => 'Selesai',
             default => 'Tidak Diketahui'
         };
+    }
+
+       public function getParticipantStats()
+    {
+        return [
+        'total' => $this->registrations()->count(),
+        'approved' => $this->registrations()->where('status', 'approved')->count(),
+        'pending' => $this->registrations()->where('status', 'pending')->count(),
+        'rejected' => $this->registrations()->where('status', 'rejected')->count(),
+        ];
     }
 
     public function scopePopular($query, $limit = 6)

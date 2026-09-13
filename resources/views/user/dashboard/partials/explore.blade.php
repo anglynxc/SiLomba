@@ -6,59 +6,93 @@
             <p class="text-gray-600 mt-1">Temukan lomba yang cocok dengan minat dan bakatmu</p>
         </div>
         <div class="mt-4 md:mt-0 flex items-center space-x-4">
-            {{-- Filter Lanjutan Dropdown --}}
-            <div class="relative group">
-                <a href="{{ route('public.competitions.index') }}" 
-                   class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-lg transition duration-200">
-                    <i class="fas fa-filter mr-2"></i> Filter Lanjutan
-                </a>
-                <div class="absolute hidden group-hover:block bg-white shadow-xl rounded-lg p-4 mt-2 min-w-[200px] z-10 right-0 border border-gray-100">
-                    <div class="text-sm font-medium text-gray-800 mb-2">Filter Cepat:</div>
-                    <div class="space-y-2">
-                        <a href="{{ route('public.competitions.index') }}?fee=0" class="block text-sm text-gray-600 hover:text-blue-600">
-                            <i class="fas fa-gift mr-2 text-green-500"></i> Lomba Gratis
-                        </a>
-                        <a href="{{ route('public.competitions.index') }}?type=online" class="block text-sm text-gray-600 hover:text-blue-600">
-                            <i class="fas fa-globe mr-2 text-blue-500"></i> Lomba Online
-                        </a>
-                        <a href="{{ route('public.competitions.index') }}?sort=deadline" class="block text-sm text-gray-600 hover:text-blue-600">
-                            <i class="fas fa-clock mr-2 text-red-500"></i> Deadline Dekat
-                        </a>
-                    </div>
-                </div>
-            </div>
+          
             {{-- Tombol Lihat Semua --}}
             <a href="{{ route('user.competitions.index') }}" 
-               class="text-white bg-blue-600 hover:bg-blue-700 text-sm font-medium flex items-center px-4 py-2 rounded-lg transition duration-200">
-                <i class="fas fa-list mr-2"></i> Lihat Semua Lomba
-            </a>
+   class="text-green-800 hover:text-green-900 bg-green-500/20 hover:bg-green-500/30 text-sm font-medium flex items-center px-4 py-2 rounded-lg transition-all duration-300 border border-green-300/50 hover:border-green-400/70 shadow-sm hover:shadow-md">
+    <i class="fas fa-list mr-2 text-green-700"></i> Lihat Semua Lomba
+    <i class="fas fa-arrow-right ml-2 text-xs group-hover:translate-x-1 transition-transform duration-300"></i>
+</a>
         </div>
     </div>
 
     <div class="mb-8">
-        <p class="text-gray-700 font-medium mb-4">Filter berdasarkan kategori:</p>
-        <div class="flex flex-wrap gap-2" id="categoryFilter">
-            <a href="?category=all" 
-               class="px-4 py-3 rounded-xl border-2 transition-all duration-200 flex items-center category-filter-btn
-                       {{ request('category') == 'all' || !request('category') ? 'bg-blue-600 text-white border-blue-600 shadow-md' : 'bg-gray-50 text-gray-800 border-gray-300 hover:bg-gray-100 hover:border-gray-400' }}"
-               data-category="all">
-                <i class="fas fa-th-large mr-2"></i> Semua
-            </a>
-            @foreach($categories as $category)
-            <a href="?category={{ $category->slug }}" 
-               class="px-4 py-3 rounded-xl border-2 transition-all duration-200 flex items-center category-filter-btn
-                       {{ request('category') == $category->slug ? 'bg-blue-600 text-white border-blue-600 shadow-md' : 'bg-gray-50 text-gray-800 border-gray-300 hover:bg-gray-100 hover:border-gray-400' }}"
-               data-category="{{ $category->slug }}">
-                @if($category->icon)
-                <i class="{{ $category->icon }} mr-2"></i>
-                @else
-                <i class="fas fa-tag mr-2"></i>
-                @endif
-                {{ $category->name }}
-            </a>
-            @endforeach
+    <div class="flex items-center justify-between mb-5">
+        <div>
+            <p class="text-gray-800 font-semibold text-lg mb-1">Filter berdasarkan kategori</p>
+            <p class="text-gray-600 text-sm">Pilih kategori yang sesuai dengan minatmu</p>
+        </div>
+        <div class="text-xs text-gray-500 bg-green-50 px-3 py-1.5 rounded-full border border-green-200">
+            <i class="fas fa-tags mr-1"></i> {{ $categories->count() }} kategori
         </div>
     </div>
+    
+    <div class="flex flex-wrap gap-2.5" id="categoryFilter">
+       
+
+        <!-- Kategori -->
+  @php
+    $allCount = $categories->sum('competitions_count') ?? 0;
+    $isAllActive = empty(request('category'));
+@endphp
+
+<a href="?" 
+   class="group px-4 py-2.5 rounded-lg transition-all duration-200 flex items-center
+           {{ $isAllActive 
+              ? 'bg-gradient-to-r from-green-100 to-green-50 border border-green-300 text-green-800 shadow-md' 
+              : 'bg-white text-gray-700 border border-green-200 hover:bg-green-50 hover:border-green-700 hover:shadow-sm' }}">
+    <i class="fas fa-th-list mr-2 text-sm text-green-700"></i>
+    <span class="font-medium text-sm">Semua</span>
+    @if($allCount > 0)
+    <span class="ml-2 text-xs px-1.5 py-0.5 rounded-full 
+        {{ $isAllActive 
+           ? 'bg-green-200 text-green-800' 
+           : 'bg-green-100 text-green-700' }}">
+        {{ $allCount }}
+    </span>
+    @endif
+</a>
+
+<!-- Kategori lainnya -->
+@foreach($categories as $category)
+@php
+    $categoryCount = $category->competitions_count ?? 0;
+    $isActive = request('category') == $category->slug;
+@endphp
+
+<a href="?category={{ $category->slug }}" 
+   class="group px-4 py-2.5 rounded-lg transition-all duration-200 flex items-center
+           {{ $isActive 
+              ? 'bg-gradient-to-r from-green-100 to-green-50 border border-green-300 text-green-800 shadow-md' 
+              : 'bg-white text-gray-700 border border-green-200 hover:bg-green-50 hover:border-green-700 hover:shadow-sm' }}">
+    @if($category->icon)
+    <i class="{{ $category->icon }} mr-2 text-sm text-green-700"></i>
+    @else
+    <i class="fas fa-tag mr-2 text-sm text-green-700"></i>
+    @endif
+    <span class="font-medium text-sm">{{ $category->name }}</span>
+    @if($categoryCount > 0)
+    <span class="ml-2 text-xs px-1.5 py-0.5 rounded-full 
+        {{ $isActive 
+           ? 'bg-green-200 text-green-800' 
+           : 'bg-green-100 text-green-700' }}">
+        {{ $categoryCount }}
+    </span>
+    @endif
+</a>
+@endforeach
+    </div>
+    
+    <!-- Clear filter -->
+    @if(request('category') && request('category') != 'all')
+    <div class="mt-4 pt-4 border-t border-green-100">
+        <a href="?category=all" 
+           class="inline-flex items-center text-sm text-00712D hover:text-green-800 font-medium">
+            <i class="fas fa-times mr-2"></i> Hapus filter kategori
+        </a>
+    </div>
+    @endif
+</div>
 
 {{-- Competition Cards Grid (5 Kolom - REPLIKA VISUAL) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6" id="competitionsGrid">
@@ -112,9 +146,9 @@
                     </div>
                 </div>
 
-                <a href="{{ route('user.competitions.show', $competition->id) }}" 
-                    class="block w-full bg-blue-700 hover:bg-blue-800 text-white text-center py-3 rounded-xl font-medium mb-3 transition duration-200 text-sm">
-                    More Detail <i class="fas fa-chevron-right ml-2 text-xs"></i>
+              <a href="{{ route('user.competitions.show', $competition->id) }}" 
+                class="block w-full bg-gradient-to-r from-green-500/20 to-emerald-500/20 hover:from-green-500/30 hover:to-emerald-500/30 text-green-800 hover:text-green-900 text-center py-3 rounded-xl font-medium mb-3 transition-all duration-300 border border-green-300/50 hover:border-green-400/70 text-sm">
+                More Detail <i class="fas fa-chevron-right ml-2 text-xs group-hover:translate-x-1 transition-transform duration-300"></i>
                 </a>
                 
                 <h3 class="font-bold text-gray-800 line-clamp-2 mb-2 min-h-[40px]">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'siLomba - Mitra')</title>
+    <title>@yield('title', 'SiLomba - Mitra')</title>
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -38,7 +38,7 @@
                         <div class="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
                             <i class="fas fa-trophy text-white"></i>
                         </div>
-                        <span class="font-bold text-gray-800">siLomba</span>
+                        <span class="font-bold text-gray-800">SiLomba</span>
                         <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">Mitra</span>
                     </a>
                 </div>
@@ -59,6 +59,7 @@
                             <a href="{{ route('mitra.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                 <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
                             </a>
+                            
                             <a href="{{ route('mitra.competitions.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                 <i class="fas fa-trophy mr-2"></i>Lomba Saya
                             </a>
@@ -118,7 +119,7 @@
     <!-- Simple Footer -->
     <footer class="bg-white border-t mt-12 py-6">
         <div class="max-w-7xl mx-auto px-4 text-center text-gray-600 text-sm">
-            <p>&copy; {{ date('Y') }} siLomba. Platform kompetisi terpercaya.</p>
+            <p>&copy; {{ date('Y') }} SiLomba. Platform kompetisi terpercaya.</p>
         </div>
     </footer>
 

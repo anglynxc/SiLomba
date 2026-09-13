@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/Mitra/RegistrationController.php
 
 namespace App\Http\Controllers\Mitra;
 

@@ -132,7 +132,6 @@
                         </div>
                         <div class="flex items-center">
                             <i class="fas fa-users mr-2 w-4"></i>
-                            <!-- PERBAIKAN: ganti current_participants dengan participants_count -->
                             <span>{{ $competition->participants_count }} peserta</span>
                         </div>
                         <div class="flex items-center">

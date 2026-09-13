@@ -19,7 +19,7 @@ class DashboardController extends Controller
             'totalCompetitions' => Competition::count(),
             'totalRegistrations' => Registration::count(),
             'pendingMitraRequests' => MitraRequest::where('status', 'pending')->count(),
-            'todayUsers' => User::whereDate('created_at', today())->count(), // User hari ini
+            'todayUsers' => User::whereDate('created_at', today())->count(), 
         ];
 
         $competitionStatus = [
@@ -32,7 +32,7 @@ class DashboardController extends Controller
         ];
 
         $registrationStats = $this->getRegistrationStats();
-        $userGrowth = $this->getUserGrowth(); // Ini akan return user baru per hari
+        $userGrowth = $this->getUserGrowth();
 
         $recentCompetitions = Competition::with('mitra')
             ->latest()
@@ -87,7 +87,7 @@ class DashboardController extends Controller
             $dailyUsers = User::whereDate('created_at', $date)->count();
             
             $labels[] = $date->format('M j');
-            $data[] = $dailyUsers; // <- INI USER BARU PER HARI, BUKAN KUMULATIF
+            $data[] = $dailyUsers; 
         }
 
         return [

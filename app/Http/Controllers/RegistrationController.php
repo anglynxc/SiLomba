@@ -13,12 +13,10 @@ class RegistrationController extends Controller
     {
         $competition = Competition::approved()->findOrFail($competitionId);
 
-        // Check if registration is still open
         if (now()->gt($competition->registration_end)) {
             return back()->with('error', 'Pendaftaran sudah ditutup!');
         }
 
-        // Check if user already registered
         $existingRegistration = Registration::where('user_id', auth()->id())
             ->where('competition_id', $competitionId)
             ->first();
@@ -27,7 +25,6 @@ class RegistrationController extends Controller
             return back()->with('error', 'Anda sudah terdaftar di lomba ini!');
         }
 
-        // Check if maximum participants reached
         if ($competition->max_participants && 
             $competition->current_participants >= $competition->max_participants) {
             return back()->with('error', 'Kuota peserta sudah penuh!');
@@ -91,7 +88,6 @@ public function store(Request $request, $competitionId)
     {
         $registration = Registration::where('user_id', auth()->id())->findOrFail($id);
         
-        // Decrement participants count
         $registration->competition->decrement('current_participants');
         
         $registration->delete();

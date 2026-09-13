@@ -10,13 +10,11 @@ use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
-    // Show Registration Form
     public function showRegister()
     {
         return view('auth.register');
     }
 
-    // Handle Registration
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -34,21 +32,18 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'user', // SET DEFAULT 'user'
+            'role' => 'user', 
             'phone' => $request->phone,
             'is_verified' => true,
         ]);
 
         Auth::login($user);
 
-        // Redirect ke user dashboard
         return redirect()->route('user.dashboard');
     }
 
-    // Show Login Form
     public function showLogin()
     {
-        // Jika sudah login, redirect ke dashboard yang sesuai
         if (Auth::check()) {
             $user = Auth::user();
             
@@ -64,7 +59,6 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // Handle Login
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -84,7 +78,6 @@ class AuthController extends Controller
 
             $user = Auth::user();
 
-            // Redirect berdasarkan role
             if ($user->role === 'admin') {
                 return redirect()->intended(route('admin.dashboard'));
             } elseif ($user->role === 'mitra') {
@@ -99,13 +92,12 @@ class AuthController extends Controller
         ])->withInput();
     }
 
-    // Handle Logout
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login'); // Redirect ke halaman login setelah logout
+        return redirect()->route('login'); 
     }
 }

@@ -16,88 +16,152 @@
     @if(request()->routeIs('admin.dashboard'))
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @endif
+    
+    <style>
+        /* Fix untuk sidebar yang berubah-ubah */
+        .sidebar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 16rem; /* w-64 = 16rem */
+            z-index: 40;
+        }
+        
+        .content-with-sidebar {
+            margin-left: 16rem;
+            width: calc(100% - 16rem);
+        }
+    </style>
 </head>
 <body class="bg-gray-100">
     <div class="flex min-h-screen">
-        <!-- Sidebar -->
-        <div class="w-64 bg-gradient-to-b from-blue-800 to-blue-900 text-white shadow-xl">
-            <div class="p-6 border-b border-blue-700">
+        <!-- Sidebar - PUTIH dengan border dan aksen hijau -->
+        <div class="sidebar-fixed bg-white border-r-2 border-green-200 shadow-xl">
+            <div class="p-6 border-b-2 border-green-200">
                 <h1 class="text-xl font-bold flex items-center">
-                    <i class="fas fa-crown mr-2 text-yellow-400"></i>
+                    <i class="fas fa-crown mr-2 text-green-600"></i>
                     Admin Panel
                 </h1>
-                <p class="text-blue-200 text-sm mt-1">siLomba Management</p>
+                <p class="text-green-600 text-sm mt-1">SiLomba Management</p>
             </div>
-            
-            <nav class="mt-6 space-y-1">
-                <!-- Dashboard -->
-                <a href="{{ route('admin.dashboard') }}" 
-                   class="flex items-center px-6 py-3 text-blue-100 hover:bg-blue-700 transition duration-200 {{ request()->routeIs('admin.dashboard') ? 'bg-blue-700 border-r-4 border-yellow-400' : '' }}">
-                    <i class="fas fa-tachometer-alt w-5 text-center"></i>
-                    <span class="ml-3">Dashboard</span>
-                </a>
-                
-                <!-- HANYA 4 MENU -->
-                <div class="px-6 pt-4">
-                    <p class="text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">Menu Admin</p>
+                    
+            <a href="{{ route('admin.dashboard') }}"
+               class="flex items-center px-6 py-3 transition duration-200
+                      {{ request()->routeIs('admin.dashboard') 
+                         ? 'bg-green-50 text-green-900 rounded-l-2xl ml-3 border-l-4 border-green-500' 
+                         : 'text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-l-4 hover:border-green-300' }}">
+
+                <div class="w-8 h-8
+                    {{ request()->routeIs('admin.dashboard') 
+                       ? 'bg-green-100 text-green-700'
+                       : 'bg-gray-100 text-gray-600' }}
+                    rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-tachometer-alt text-xs"></i>
                 </div>
-                
-                <!-- 1. Kelola User -->
-                <a href="{{ route('admin.users.index') }}" 
-                   class="flex items-center px-6 py-3 text-blue-100 hover:bg-blue-700 transition duration-200 {{ request()->routeIs('admin.users.*') ? 'bg-blue-700 border-r-4 border-yellow-400' : '' }}">
-                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-3">
-                        <i class="fas fa-users text-xs"></i>
-                    </div>
-                    <span class="flex-1">Kelola User</span>
-                </a>
-                
-                <!-- 2. Kelola Lomba -->
-                <a href="{{ route('admin.competitions.index') }}" 
-                   class="flex items-center px-6 py-3 text-blue-100 hover:bg-blue-700 transition duration-200 {{ request()->routeIs('admin.competitions.*') ? 'bg-blue-700 border-r-4 border-yellow-400' : '' }}">
-                    <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center mr-3">
-                        <i class="fas fa-trophy text-xs"></i>
-                    </div>
-                    <span class="flex-1">Kelola Lomba</span>
-                </a>
-                
-                <!-- 3. Kelola Kategori -->
-                <a href="{{ route('admin.categories.index') }}" 
-                   class="flex items-center px-6 py-3 text-blue-100 hover:bg-blue-700 transition duration-200 {{ request()->routeIs('admin.categories.*') ? 'bg-blue-700 border-r-4 border-yellow-400' : '' }}">
-                    <div class="w-8 h-8 bg-yellow-600 rounded-full flex items-center justify-center mr-3">
-                        <i class="fas fa-tags text-xs"></i>
-                    </div>
-                    <span class="flex-1">Kelola Kategori</span>
-                </a>
-                
-      <!-- Di bagian sidebar -->
-<!-- 4. Review Mitra -->
-@php
-    $pendingRequests = App\Models\MitraRequest::where('status', 'pending')->count();
-@endphp
-<a href="{{ route('admin.mitra-requests.pending') }}" 
-   class="flex items-center px-6 py-3 text-blue-100 hover:bg-blue-700 transition duration-200 {{ request()->routeIs('admin.mitra-requests.*') ? 'bg-blue-700 border-r-4 border-yellow-400' : '' }}">
-    <div class="w-8 h-8 bg-orange-600 rounded-full flex items-center justify-center mr-3 relative">
-        <i class="fas fa-clock text-xs"></i>
-        @if($pendingRequests > 0)
-        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-            {{ $pendingRequests }}
-        </span>
-        @endif
-    </div>
-    <div class="flex-1">
-        <span>Review Mitra</span>
-        @if($pendingRequests > 0)
-        <span class="text-xs text-red-300 block">{{ $pendingRequests }} pending</span>
-        @endif
-    </div>
-</a>
-            </nav>
+
+                <span>Dashboard</span>
+            </a>
+
+            <!-- HANYA 4 MENU -->
+            <div class="px-6 pt-4">
+                <p class="text-xs font-semibold text-green-600 uppercase tracking-wider mb-3">
+                    Menu Admin
+                </p>
+            </div>
+
+            <a href="{{ route('admin.users.index') }}"
+               class="flex items-center px-6 py-3 transition duration-200
+                      {{ request()->routeIs('admin.users.*') 
+                         ? 'bg-green-50 text-green-900 rounded-l-2xl ml-3 border-l-4 border-green-500' 
+                         : 'text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-l-4 hover:border-green-300' }}">
+
+                <div class="w-8 h-8
+                    {{ request()->routeIs('admin.users.*') 
+                       ? 'bg-green-100 text-green-700' 
+                       : 'bg-gray-100 text-gray-600' }}
+                    rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-users text-xs"></i>
+                </div>
+
+                <span>Kelola User</span>
+            </a>
+
+            <!-- 2. Kelola Lomba -->
+            <a href="{{ route('admin.competitions.index') }}"
+               class="flex items-center px-6 py-3 transition duration-200
+                      {{ request()->routeIs('admin.competitions.*') 
+                         ? 'bg-green-50 text-green-900 rounded-l-2xl ml-3 border-l-4 border-green-500' 
+                         : 'text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-l-4 hover:border-green-300' }}">
+                        
+                <div class="w-8 h-8
+                    {{ request()->routeIs('admin.competitions.*') 
+                       ? 'bg-green-100 text-green-700'
+                       : 'bg-gray-100 text-gray-600' }}
+                    rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-trophy text-xs"></i>
+                </div>
+
+                <span>Kelola Lomba</span>
+            </a>
+
+            <!-- 3. Kelola Kategori -->
+            <a href="{{ route('admin.categories.index') }}"
+               class="flex items-center px-6 py-3 transition duration-200
+                      {{ request()->routeIs('admin.categories.*') 
+                         ? 'bg-green-50 text-green-900 rounded-l-2xl ml-3 border-l-4 border-green-500' 
+                         : 'text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-l-4 hover:border-green-300' }}">
+
+                <div class="w-8 h-8
+                    {{ request()->routeIs('admin.categories.*') 
+                       ? 'bg-green-100 text-green-700' 
+                       : 'bg-gray-100 text-gray-600' }}
+                    rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-tags text-xs"></i>
+                </div>
+
+                <span>Kelola Kategori</span>
+            </a>
+
+            <!-- 4. Review Mitra -->
+            @php
+                $pendingRequests = App\Models\MitraRequest::where('status', 'pending')->count();
+            @endphp
+            <a href="{{ route('admin.mitra-requests.pending') }}"
+               class="flex items-center px-6 py-3 transition duration-200
+                      {{ request()->routeIs('admin.mitra-requests.*') 
+                         ? 'bg-green-50 text-green-900 rounded-l-2xl ml-3 border-l-4 border-green-500' 
+                         : 'text-gray-700 hover:bg-green-50 hover:text-green-800 hover:border-l-4 hover:border-green-300' }}">
+
+                <div class="w-8 h-8
+                    {{ request()->routeIs('admin.mitra-requests.*') 
+                       ? 'bg-green-100 text-green-700' 
+                       : 'bg-gray-100 text-gray-600' }}
+                    rounded-full flex items-center justify-center mr-3 relative">
+
+                    <i class="fas fa-clock text-xs"></i>
+
+                    @if($pendingRequests > 0)
+                    <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+                        {{ $pendingRequests }}
+                    </span>
+                    @endif
+                </div>
+                <div class="flex items-center justify-between flex-1">
+                    <span>Review Mitra</span>
+                    @if($pendingRequests > 0)
+                    <span class="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full ml-2">
+                        {{ $pendingRequests }}
+                    </span>
+                    @endif
+                </div>
+            </a>
         </div>
 
-        <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col">
+        <!-- Main Content Area - PUTIH NYATU DENGAN SIDEBAR -->
+        <div class="content-with-sidebar flex-1 flex flex-col min-h-screen bg-white">
             <!-- Header -->
-            <header class="bg-white shadow-sm border-b">
+            <header class="bg-white shadow-sm border-b sticky top-0 z-30">
                 <div class="flex justify-between items-center px-8 py-4">
                     <div>
                         <h1 class="text-2xl font-bold text-gray-800">@yield('title', 'Dashboard')</h1>
@@ -114,12 +178,12 @@
                                 <p class="text-sm font-medium text-gray-700">{{ auth()->user()->name }}</p>
                                 <p class="text-xs text-gray-500 capitalize">{{ auth()->user()->role }}</p>
                             </div>
-                            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                            <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center">
                                 @if(auth()->user()->avatar_url)
                                 <img src="{{ auth()->user()->avatar_url }}" 
                                      alt="{{ auth()->user()->name }}"
                                      class="w-full h-full rounded-full object-cover"
-                                     onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=6366f1&color=fff&size=100'">
+                                     onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=10b981&color=fff&size=100'">
                                 @else
                                 <span class="text-white font-semibold">
                                     {{ substr(auth()->user()->name, 0, 1) }}
@@ -147,12 +211,6 @@
                                     Home
                                 </a>
                                 
-                                <!-- PROFIL SAYA - ke halaman edit profil user -->
-                                <a href="{{ route('user.profile.edit') }}" 
-                                   class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                    <i class="fas fa-user mr-2 text-gray-400"></i>
-                                    Profil Saya
-                                </a>
                                 
                                 <div class="border-t border-gray-100"></div>
                                 
@@ -172,7 +230,7 @@
             </header>
 
             <!-- Main Content -->
-            <main class="flex-1 p-8 overflow-auto">
+            <main class="flex-1 p-8">
                 <!-- Flash Messages -->
                 @if(session('success'))
                     <div class="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-r-lg">
@@ -226,6 +284,9 @@
                     setTimeout(() => msg.remove(), 500);
                 });
             }, 5000);
+            
+            // Debug: Log current route to console
+            console.log('Current route:', window.location.pathname);
         });
     </script>
     

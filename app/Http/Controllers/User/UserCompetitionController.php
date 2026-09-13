@@ -14,7 +14,6 @@ class UserCompetitionController extends Controller
     {
         $now = Carbon::now();
         
-        // Get competitions dengan status approved dan masih buka pendaftaran
         $competitions = Competition::where('status', 'approved')
             ->where('registration_end', '>=', $now)
             ->where('registration_start', '<=', $now)
@@ -22,7 +21,6 @@ class UserCompetitionController extends Controller
             ->latest()
             ->paginate(12);
         
-        // Juga tampilkan competitions yang upcoming
         $upcomingCompetitions = Competition::where('status', 'approved')
             ->where('registration_start', '>', $now)
             ->with('category')
@@ -30,7 +28,6 @@ class UserCompetitionController extends Controller
             ->limit(5)
             ->get();
         
-        // Get popular competitions (berdasarkan views/registrations)
         $popularCompetitions = Competition::where('status', 'approved')
             ->where('registration_end', '>=', $now)
             ->withCount('registrations')
@@ -39,7 +36,6 @@ class UserCompetitionController extends Controller
             ->limit(5)
             ->get();
         
-        // Get user's registered competitions
         $userRegistrations = [];
         if (auth()->check()) {
             $userRegistrations = Registration::where('user_id', auth()->id())
@@ -65,10 +61,8 @@ class UserCompetitionController extends Controller
             }])
             ->findOrFail($id);
         
-        // Hitung views (opsional)
         $competition->increment('views');
         
-        // Cek apakah user sudah mendaftar
         $userRegistration = null;
         $isRegistered = false;
         
@@ -79,7 +73,6 @@ class UserCompetitionController extends Controller
             $isRegistered = $userRegistration ? true : false;
         }
         
-        // Hitung stats peserta
         $approvedCount = $competition->registrations->where('status', 'approved')->count();
         $pendingCount = $competition->registrations->where('status', 'pending')->count();
         $rejectedCount = $competition->registrations->where('status', 'rejected')->count();
@@ -98,15 +91,12 @@ class UserCompetitionController extends Controller
                                        0,
         ];
         
-        // Tentukan status pendaftaran
         $now = Carbon::now();
         $registrationStatus = $this->getRegistrationStatus($competition, $now);
         
-        // Cek apakah masih bisa daftar
         $canRegister = $this->canRegister($competition, $userRegistration, $now);
         $hasAvailableSlots = $this->hasAvailableSlots($competition, $approvedCount);
         
-        // Related competitions
         $relatedCompetitions = Competition::where('status', 'approved')
             ->where('category_id', $competition->category_id)
             ->where('id', '!=', $competition->id)
@@ -129,7 +119,6 @@ class UserCompetitionController extends Controller
     
     private function getRegistrationStatus($competition, $now)
     {
-        // Jika belum mulai pendaftaran
         if ($competition->registration_start && $now->lessThan($competition->registration_start)) {
             return [
                 'status' => 'upcoming',
@@ -138,7 +127,6 @@ class UserCompetitionController extends Controller
             ];
         }
         
-        // Jika sudah melewati deadline pendaftaran
         if ($competition->registration_end && $now->greaterThan($competition->registration_end)) {
             return [
                 'status' => 'closed',
@@ -147,7 +135,6 @@ class UserCompetitionController extends Controller
             ];
         }
         
-        // Jika sedang dalam masa pendaftaran
         return [
             'status' => 'open',
             'message' => 'Pendaftaran sedang dibuka',
@@ -157,22 +144,18 @@ class UserCompetitionController extends Controller
     
     private function canRegister($competition, $userRegistration, $now)
     {
-        // Jika sudah ada registration
         if ($userRegistration) {
             return false;
         }
         
-        // Jika status bukan approved
         if ($competition->status !== 'approved') {
             return false;
         }
         
-        // Jika melewati deadline pendaftaran
         if ($competition->registration_end && $now->greaterThan($competition->registration_end)) {
             return false;
         }
         
-        // Jika belum mulai pendaftaran
         if ($competition->registration_start && $now->lessThan($competition->registration_start)) {
             return false;
         }
@@ -182,12 +165,10 @@ class UserCompetitionController extends Controller
     
     private function hasAvailableSlots($competition, $approvedCount)
     {
-        // Jika tidak ada batasan peserta
         if (!$competition->max_participants) {
             return true;
         }
         
-        // Jika masih ada slot tersedia
         return $approvedCount < $competition->max_participants;
     }
 }

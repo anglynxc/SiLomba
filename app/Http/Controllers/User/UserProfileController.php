@@ -64,7 +64,6 @@ class UserProfileController extends Controller
         \Log::info('=== AVATAR UPLOAD START ===');
         
         try {
-            // Validasi
             $validator = Validator::make($request->all(), [
                 'avatar' => [
                     'required',
@@ -97,7 +96,6 @@ class UserProfileController extends Controller
                 'file_type' => $file->getMimeType()
             ]);
 
-            // ===== GUNAKAN CURL LANGSUNG KE CLOUDINARY API =====
             
             $cloudinaryUrl = $this->uploadToCloudinary($file, $user->id);
             
@@ -105,10 +103,8 @@ class UserProfileController extends Controller
                 throw new \Exception('Failed to upload to Cloudinary');
             }
 
-            // Hapus avatar lama jika ada
             $this->deleteOldAvatar($user);
 
-            // Simpan URL ke database
             $user->avatar = $cloudinaryUrl;
             $user->save();
 
@@ -133,9 +129,7 @@ class UserProfileController extends Controller
         }
     }
 
- /**
- * Upload file ke Cloudinary menggunakan CURL
- */
+
 private function uploadToCloudinary($file, $userId)
 {
     $cloudName = env('CLOUDINARY_CLOUD_NAME');
@@ -233,24 +227,18 @@ private function uploadToCloudinary($file, $userId)
         throw new \Exception('Cloudinary API error: No secure_url in response');
     }
     
-    // Tambahkan transformation ke URL
     $secureUrl = $data['secure_url'];
     $transformedUrl = $this->addTransformationToUrl($secureUrl);
     
     return $transformedUrl;
 }
 
-/**
- * Tambahkan transformation ke URL Cloudinary
- */
 private function addTransformationToUrl($url)
 {
-    // Cek apakah sudah ada transformation
     if (str_contains($url, '/c_fill,g_face')) {
         return $url;
     }
     
-    // Tambahkan transformation
     if (str_contains($url, '/upload/')) {
         $parts = explode('/upload/', $url);
         if (count($parts) === 2) {
@@ -262,15 +250,12 @@ private function addTransformationToUrl($url)
     return $url;
 }
 
-    /**
-     * Hapus avatar lama dari Cloudinary
-     */
+   
     private function deleteOldAvatar($user)
     {
         if (!$user->avatar) return;
         
         try {
-            // Cek apakah avatar lama dari Cloudinary
             if (str_contains($user->avatar, 'res.cloudinary.com')) {
                 $publicId = $this->extractPublicId($user->avatar);
                 if ($publicId) {
@@ -282,9 +267,7 @@ private function addTransformationToUrl($url)
         }
     }
 
-    /**
-     * Extract public_id dari URL Cloudinary
-     */
+
     private function extractPublicId($url)
     {
         $pattern = '/upload\/(?:v\d+\/)?(.+?)\.(?:jpg|jpeg|png|gif|webp)$/i';
@@ -296,9 +279,7 @@ private function addTransformationToUrl($url)
         return null;
     }
 
-    /**
-     * Hapus gambar dari Cloudinary
-     */
+  
     private function deleteFromCloudinary($publicId)
     {
         $cloudName = env('CLOUDINARY_CLOUD_NAME');
@@ -337,10 +318,8 @@ private function addTransformationToUrl($url)
         $user = Auth::user();
         
         try {
-            // Hapus dari Cloudinary jika ada
             $this->deleteOldAvatar($user);
             
-            // Hapus dari database
             $user->avatar = null;
             $user->save();
 
@@ -369,19 +348,15 @@ private function addTransformationToUrl($url)
         $user = Auth::user();
         
         try {
-            // Hapus avatar dari Cloudinary jika ada
             $this->deleteOldAvatar($user);
         } catch (\Exception $e) {
             \Log::warning('Failed to delete avatar during account deletion: ' . $e->getMessage());
         }
         
-        // Logout user
         Auth::logout();
         
-        // Delete user
         $user->delete();
         
-        // Invalidate session
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold">Kelola Pendaftaran</h1>
+    <h1 class="text-2xl font-bold"></h1>
     <div class="flex space-x-2">
         <select id="status-filter" onchange="filterByStatus()" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="">Semua Status</option>

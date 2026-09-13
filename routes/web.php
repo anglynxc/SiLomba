@@ -12,7 +12,6 @@ use App\Http\Controllers\User\UserProfileController as UserProfileController;
 use App\Http\Controllers\User\UserCompetitionController;
 use App\Http\Controllers\User\UserRegistrationController;
 use App\Http\Controllers\User\MitraRequestController as UserMitraRequestController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\RegistrationController;
@@ -20,18 +19,15 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Auth;
 
-// === ROOT ROUTE - Redirect langsung ke login ===
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// === PUBLIC COMPETITION ROUTES === (Bisa diakses tanpa login)
 Route::get('/lomba', [CompetitionController::class, 'index'])->name('public.competitions.index');
 Route::get('/lomba/{slug}', [CompetitionController::class, 'show'])->name('public.competitions.show');
 Route::get('/lomba/kategori/{categorySlug}', [CompetitionController::class, 'byCategory'])
     ->name('public.competitions.byCategory');
 
-// === AUTH ROUTES ===
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -41,38 +37,41 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// === USER ROUTES === (HANYA untuk role 'user')
-Route::prefix('user')->name('user.')
-    ->middleware(['auth', 'role:user']) // ← HANYA user yang bisa akses
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+        
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === 'mitra') {
+            return redirect()->route('mitra.dashboard');
+        } else {
+            return redirect()->route('user.dashboard');
+        }
+    })->name('dashboard');
+});
+
+    Route::prefix('user')->name('user.')
+    ->middleware(['auth', 'role:user'])
     ->group(function () {
-        // Dashboard
         Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
-        
-        // Competitions - UNTUK USER LOGIN
         Route::get('/competitions', [UserCompetitionController::class, 'index'])->name('competitions.index');    
-        Route::get('/competitions/{competition}', [UserCompetitionController::class, 'show'])->name('competitions.show');
-        
-        // Registrations
+        Route::get('/competitions/{competition}', [UserCompetitionController::class, 'show'])
+            ->name('competitions.show'); 
         Route::get('/registrations', [UserRegistrationController::class, 'index'])->name('registrations.index');
-        
-        // Profile Routes
+        Route::get('/registrations/{registration}', [UserRegistrationController::class, 'show'])->name('registrations.show'); 
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/edit', [UserProfileController::class, 'edit'])->name('edit');
             Route::put('/update', [UserProfileController::class, 'update'])->name('update');
             Route::post('/avatar', [UserProfileController::class, 'uploadAvatar'])->name('upload-avatar');
             Route::delete('/avatar', [UserProfileController::class, 'removeAvatar'])->name('remove-avatar');
         });
-        
-        // Account Management (Delete Account)
         Route::delete('/account', [UserProfileController::class, 'destroyAccount'])->name('account.destroy');
-        
-        // Mitra Request Routes
         Route::get('/mitra-request', [UserMitraRequestController::class, 'create'])->name('mitra-request.create');
         Route::post('/mitra-request', [UserMitraRequestController::class, 'store'])->name('mitra-request.store');
         Route::get('/mitra-request/status', [UserMitraRequestController::class, 'show'])->name('mitra-request.show');
     });
 
-// === REGISTRATION ROUTES === (HANYA untuk role 'user')
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::post('/lomba/{competition}/daftar', [RegistrationController::class, 'store'])
         ->name('registrations.store');
@@ -81,23 +80,19 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         ->name('registrations.destroy');
 });
 
-// === ADMIN ROUTES === (HANYA untuk role 'admin')
 Route::prefix('admin')->name('admin.')
-    ->middleware(['auth', 'role:admin']) // ← HANYA admin yang bisa akses
+    ->middleware(['auth', 'role:admin']) 
     ->group(function () {
-        // Dashboard
+
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::prefix('users')->name('users.')->group(function () {
-            // CRUD Users
             Route::get('/', [AdminUserController::class, 'index'])->name('index');
             Route::get('/create', [AdminUserController::class, 'create'])->name('create');
             Route::post('/', [AdminUserController::class, 'store'])->name('store');
             Route::get('/{user}/edit', [AdminUserController::class, 'edit'])->name('edit');
             Route::put('/{user}', [AdminUserController::class, 'update'])->name('update');
             Route::delete('/{user}', [AdminUserController::class, 'destroy'])->name('destroy');
-            
-            // User Role Management (from users index page)
             Route::post('/{user}/upgrade-mitra', [AdminUserController::class, 'upgradeToMitra'])->name('upgrade-mitra');
             Route::post('/{user}/downgrade-user', [AdminUserController::class, 'downgradeToUser'])->name('downgrade-user');
             Route::post('/{user}/make-admin', [AdminUserController::class, 'makeAdmin'])->name('make-admin');
@@ -119,20 +114,14 @@ Route::prefix('admin')->name('admin.')
             ->name('update-status');
         Route::delete('/{competition}', [AdminCompetitionController::class, 'destroy'])->name('destroy');
         
-        // ===== ROUTES UNTUK VERTICAL POSTER & HOME SLIDER =====
-        // GUNAKAN CompetitionImageController untuk image upload
-        
-        // 1. Upload vertical poster (600x800px)
         Route::post('/{competition}/upload-vertical-poster', 
             [App\Http\Controllers\Admin\CompetitionImageController::class, 'uploadVerticalPoster'])
             ->name('upload-vertical-poster');
         
-        // 2. Upload multiple images untuk homepage slider
         Route::post('/{competition}/upload-slider-images', 
             [App\Http\Controllers\Admin\CompetitionImageController::class, 'uploadSliderImages'])
             ->name('upload-slider-images');
         
-        // 3. Remove single image dari slider
         Route::delete('/{competition}/remove-slider-image', 
             [App\Http\Controllers\Admin\CompetitionImageController::class, 'removeSliderImage'])
             ->name('remove-slider-image');
@@ -148,22 +137,16 @@ Route::prefix('admin')->name('admin.')
             Route::put('/{category}', [AdminCategoryController::class, 'update'])->name('update');
             Route::delete('/{category}', [AdminCategoryController::class, 'destroy'])->name('destroy');
             
-            // Optional: Toggle status
             Route::post('/{category}/toggle-status', [AdminCategoryController::class, 'toggleStatus'])
                 ->name('toggle-status');
         });
     });
 
-// === MITRA ROUTES === (HANYA untuk role 'mitra')
 Route::prefix('mitra')->name('mitra.')
-    ->middleware(['auth', 'role:mitra']) // ← HANYA mitra yang bisa akses
+    ->middleware(['auth', 'role:mitra']) 
     ->group(function () {
-        // Dashboard
         Route::get('/dashboard', [MitraDashboardController::class, 'index'])->name('dashboard');
-        
-        // Account Management
         Route::delete('/account', [MitraDashboardController::class, 'destroyAccount'])->name('account.destroy');
-        
         Route::prefix('competitions')->name('competitions.')->group(function () {
             Route::get('/', [MitraCompetitionController::class, 'index'])->name('index');
             Route::get('/create', [MitraCompetitionController::class, 'create'])->name('create');
@@ -172,7 +155,6 @@ Route::prefix('mitra')->name('mitra.')
             Route::put('/{competition}', [MitraCompetitionController::class, 'update'])->name('update');
             Route::delete('/{competition}', [MitraCompetitionController::class, 'destroy'])->name('destroy');
         });
-        
         Route::prefix('registrations')->name('registrations.')->group(function () {
             Route::get('/', [MitraRegistrationController::class, 'index'])->name('index');
             Route::get('/competition/{competition}', [MitraRegistrationController::class, 'index'])
@@ -183,7 +165,6 @@ Route::prefix('mitra')->name('mitra.')
         });
     });
 
-// Debug route
 Route::get('/check-competition-columns', function() {
     if (app()->environment('local')) {
         $columns = Schema::getColumnListing('competitions');
@@ -195,13 +176,12 @@ Route::get('/check-competition-columns', function() {
     abort(404);
 });
 
-// Route untuk debug
 Route::get('/debug-routes', function() {
     if (app()->environment('local')) {
         return [
             'competitions.index exists' => Route::has('competitions.index'),
             'public.competitions.index exists' => Route::has('public.competitions.index'),
-            'user.competitions.index exists' => Route::has('user.competitions.index'),
+            'user.competitions.index exists' => Route::has('user.competitions.show'),
             'all_competitions_routes' => collect(Route::getRoutes()->getRoutesByName())
                 ->filter(fn($route, $name) => str_contains($name, 'competitions'))
                 ->keys()

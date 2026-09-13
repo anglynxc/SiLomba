@@ -1,30 +1,25 @@
 @if($upcomingCompetitions->count() > 0)
 <div class="mb-8">
-<div class="relative text-center mb-10">
-    <div class="inline-block">
-        <!-- Decorative background -->
-        <div class="absolute -top-2 -left-4 -right-4 h-12 bg-gradient-to-r from-red-100 to-orange-100 rounded-full blur-md opacity-50"></div>
-        
-        <!-- Main heading with gradient -->
-        <div class="relative">
-            <h2 class="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">
-                🔥 Most Wanted! Wajib Join
-            </h2>
-            <p class="text-gray-600 text-lg">Lomba-lomba populer yang sedang viral</p>
-            
-            <!-- Decorative underline -->
-            <div class="mt-4 mx-auto w-24 h-1 bg-gradient-to-r from-red-500 to-orange-400 rounded-full"></div>
+    <div class="relative text-center mb-10">
+        <div class="inline-block">
+            <div class="absolute -top-2 -left-4 -right-4 h-12 bg-gradient-to-r from-red-100 to-orange-100 rounded-full blur-md opacity-50"></div>
+            <div class="relative">
+                <h2 class="text-3xl md:text-4xl font-bold mb-3 bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">
+                    🔥 Most Wanted! Wajib Join
+                </h2>
+                <p class="text-gray-600 text-lg">Lomba-lomba populer yang sedang viral</p>
+                <div class="mt-4 mx-auto w-24 h-1 bg-gradient-to-r from-red-500 to-orange-400 rounded-full"></div>
+            </div>
         </div>
     </div>
-</div>
     
-    <div class="relative">
-        <div class="flex overflow-x-hidden pb-4 space-x-6 scrollbar-hide" id="mostWantedSlider">
-            
+    <div class="relative overflow-hidden">
+        <!-- WRAPPER untuk infinite scroll -->
+        <div class="flex" id="mostWantedSlider">
+            <!-- Item asli (pertama) -->
             @foreach($upcomingCompetitions as $i => $competition)
                 <a href="{{ route('user.competitions.show', $competition->id) }}" 
-                   class="group relative block min-w-[194px] max-w-[194px] h-[280px] rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
-                    
+                   class="most-wanted-item group relative block min-w-[194px] max-w-[194px] h-[280px] rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 mx-2 flex-shrink-0">
                     <div class="relative w-full h-full">
                         @if($competition->poster)
                         <img src="{{ $competition->image_url }}" 
@@ -35,15 +30,11 @@
                             <i class="fas fa-trophy text-5xl text-white"></i>
                         </div>
                         @endif
-                        
-
                     </div>
                     
                     <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black via-black/80 to-transparent text-white 
                                 transform translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
-                        
                         <h3 class="font-bold text-lg line-clamp-2 mb-1">{{ $competition->title }}</h3>
-                        
                         <div class="flex justify-between items-end text-sm mt-2">
                             <div class="flex flex-col">
                                 <span class="text-xs text-gray-300">Biaya Pendaftaran:</span>
@@ -60,10 +51,10 @@
                 </a>
             @endforeach
 
+            <!-- Item duplikat (kedua) -->
             @foreach($upcomingCompetitions as $i => $competition)
                 <a href="{{ route('user.competitions.show', $competition->id) }}" 
-                   class="group relative block min-w-[194px] max-w-[194px] h-[280px] rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
-                    
+                   class="most-wanted-item group relative block min-w-[194px] max-w-[194px] h-[280px] rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 mx-2 flex-shrink-0">
                     <div class="relative w-full h-full">
                         @if($competition->poster)
                         <img src="{{ $competition->image_url }}" 
@@ -74,15 +65,11 @@
                             <i class="fas fa-trophy text-5xl text-white"></i>
                         </div>
                         @endif
-                        
-
                     </div>
                     
                     <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black via-black/80 to-transparent text-white 
                                 transform translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out">
-                        
                         <h3 class="font-bold text-lg line-clamp-2 mb-1">{{ $competition->title }}</h3>
-                        
                         <div class="flex justify-between items-end text-sm mt-2">
                             <div class="flex flex-col">
                                 <span class="text-xs text-gray-300">Biaya Pendaftaran:</span>
@@ -98,58 +85,72 @@
                     </div>
                 </a>
             @endforeach
-
         </div>
     </div>
 </div>
+
+@push('styles')
+<style>
+/* Style untuk infinite scroll */
+#mostWantedSlider {
+    /* Menghapus overflow-hidden dari container utama */
+    animation: slideInfinite 30s linear infinite;
+    will-change: transform;
+}
+
+.most-wanted-item {
+    scroll-snap-align: start;
+}
+
+/* Animation untuk infinite scroll */
+@keyframes slideInfinite {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* Container luar tetap overflow-hidden */
+.relative.overflow-hidden {
+    overflow: hidden;
+}
+</style>
+@endpush
 
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const slider = document.getElementById('mostWantedSlider');
-    const scrollSpeed = 0.5; // Kecepatan scroll (semakin kecil, semakin halus)
-    const intervalTime = 20; // Interval waktu dalam milidetik
-    let scrollInterval;
-
-    if (slider) {
-        function autoScroll() {
-            // Logika Loop Tanpa Batas: Jika scroll mencapai setengah lebar konten, reset scroll ke awal
-            if (slider.scrollLeft >= slider.scrollWidth / 2) {
-                slider.scrollLeft = 0;
-            } else {
-                // Geser posisi scroll ke kanan (menciptakan ilusi item bergerak ke kiri)
-                slider.scrollLeft += scrollSpeed; 
-            }
-        }
-
-        // Fungsi untuk memulai scroll
-        function startScroll() {
-            if (!scrollInterval) {
-                scrollInterval = setInterval(autoScroll, intervalTime);
-            }
-        }
+    if (!slider) return;
+    
+    // Mulai animasi segera
+    slider.style.animationPlayState = 'running';
+    
+    // Fungsi untuk pause animasi saat hover
+    slider.addEventListener('mouseenter', function() {
+        slider.style.animationPlayState = 'paused';
         
-        // Fungsi untuk menghentikan scroll
-        function stopScroll() {
-            clearInterval(scrollInterval);
-            scrollInterval = null;
-        }
-
-        // Mulai autoscroll
-        startScroll();
-
-        // Pause saat hover pada area slider utama
-        slider.addEventListener('mouseenter', stopScroll);
-        slider.addEventListener('mouseleave', startScroll);
-
-        // Tambahan: Pastikan hover pada kartu individu juga menghentikan scroll
-        document.querySelectorAll('#mostWantedSlider > a.group').forEach(card => {
-            card.addEventListener('mouseenter', stopScroll);
-            card.addEventListener('mouseleave', startScroll);
+        // Juga pause untuk semua item
+        const items = document.querySelectorAll('.most-wanted-item');
+        items.forEach(item => {
+            item.style.transform = 'none'; // Hapus transform hover saat pause
         });
-    }
-
-
+    });
+    
+    slider.addEventListener('mouseleave', function() {
+        slider.style.animationPlayState = 'running';
+    });
+    
+    // Optional: Pause saat window tidak aktif
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            slider.style.animationPlayState = 'paused';
+        } else {
+            slider.style.animationPlayState = 'running';
+        }
+    });
 });
 </script>
 @endpush

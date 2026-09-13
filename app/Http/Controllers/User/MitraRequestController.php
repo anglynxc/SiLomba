@@ -14,13 +14,11 @@ class MitraRequestController extends Controller
     {
         $user = Auth::user();
         
-        // CEK: Sudah jadi mitra?
         if ($user->role === 'mitra') {
             return redirect()->route('user.dashboard')
                 ->with('error', 'Anda sudah menjadi mitra.');
         }
         
-        // Cek apakah sudah ada permintaan pending
         $existingRequest = MitraRequest::where('user_id', $user->id)
             ->where('status', 'pending')
             ->first();
@@ -35,20 +33,17 @@ class MitraRequestController extends Controller
     
     public function store(Request $request)
     {
-        // LOG untuk debug
         Log::info('=== MITRA REQUEST STORE START ===');
         Log::info('Request Data:', $request->all());
         Log::info('User ID:', [auth()->id()]);
         
         $user = Auth::user();
         
-        // Cek role
         if ($user->role === 'mitra') {
             return redirect()->route('user.dashboard')
                 ->with('error', 'Anda sudah menjadi mitra.');
         }
         
-        // Cek apakah sudah ada permintaan pending
         $existingRequest = MitraRequest::where('user_id', $user->id)
             ->where('status', 'pending')
             ->first();
@@ -58,14 +53,12 @@ class MitraRequestController extends Controller
                 ->with('info', 'Anda sudah memiliki permintaan yang sedang diproses.');
         }
         
-        // VALIDASI YANG SEDERHANA DULU
         $request->validate([
             'organization_name' => 'required|string|max:255',
             'reason' => 'required|string|min:10',
         ]);
         
         try {
-            // SIMPAN DATA SEDERHANA DULU
             $mitraRequest = MitraRequest::create([
                 'user_id' => $user->id,
                 'organization_name' => $request->organization_name,
@@ -76,8 +69,7 @@ class MitraRequestController extends Controller
             
             Log::info('Mitra Request Created Successfully:', [$mitraRequest->id]);
             
-            // Redirect ke halaman status dengan success message
-            return redirect()->route('user.mitra-request.show')
+           return redirect()->route('user.mitra-request.show')
                 ->with('success', 'Permintaan menjadi mitra berhasil diajukan! Menunggu persetujuan admin.');
                 
         } catch (\Exception $e) {
@@ -94,7 +86,6 @@ class MitraRequestController extends Controller
     {
         $user = Auth::user();
         
-        // Ambil request terbaru
         $mitraRequest = MitraRequest::where('user_id', $user->id)
             ->orderBy('created_at', 'desc')
             ->first();

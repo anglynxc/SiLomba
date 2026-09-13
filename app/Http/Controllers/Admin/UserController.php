@@ -11,19 +11,14 @@ use Illuminate\Http\RedirectResponse;
 
 class UserController extends Controller
 {
-    /**
-     * Menampilkan semua user (halaman Kelola User)
-     */
     public function index(Request $request)
     {
         $query = User::withCount(['competitions', 'registrations']);
         
-        // Filter berdasarkan role
         if ($request->has('role') && $request->role != 'all') {
             $query->where('role', $request->role);
         }
         
-        // Filter berdasarkan search
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -37,17 +32,12 @@ class UserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    /**
-     * Menampilkan halaman khusus untuk review mitra requests
-     */
     public function pendingMitraRequests(Request $request)
     {
-        // Query khusus untuk mitra requests pending
         $query = User::whereHas('mitraRequest', function($query) {
             $query->where('status', 'pending');
         })->with('mitraRequest');
         
-        // Filter search (jika ada)
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -65,20 +55,15 @@ class UserController extends Controller
         return view('admin.mitra-requests.index', compact('users', 'pendingCount'));
     }
 
-    /**
-     * Approve mitra request (dari halaman review mitra)
-     */
     public function approveMitraRequest($id)
     {
         $user = User::findOrFail($id);
         
-        // Update user role
         $user->update([
             'role' => 'mitra',
             'organization' => $user->mitraRequest->organization_name ?? 'Organization'
         ]);
 
-        // Update mitra request status
         if ($user->mitraRequest) {
             $user->mitraRequest->update([
                 'status' => 'approved',
@@ -91,14 +76,10 @@ class UserController extends Controller
             ->with('success', 'User ' . $user->name . ' berhasil diupgrade menjadi mitra!');
     }
 
-    /**
-     * Reject mitra request (dari halaman review mitra)
-     */
     public function rejectMitraRequest($id)
     {
         $user = User::findOrFail($id);
         
-        // Update mitra request status
         if ($user->mitraRequest) {
             $user->mitraRequest->update([
                 'status' => 'rejected',
@@ -151,7 +132,6 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $currentUser = auth()->user();
 
-        // CEK: Admin gabisa edit admin lain
         if ($user->role === 'admin' && $user->id !== $currentUser->id) {
             return back()->with('error', 'Anda tidak dapat mengedit admin lain!');
         }
@@ -165,7 +145,6 @@ class UserController extends Controller
             'is_verified' => 'boolean',
         ]);
 
-        // CEK: Gabisa ubah role admin lain jadi non-admin
         if ($user->role === 'admin' && $request->role !== 'admin' && $user->id !== $currentUser->id) {
             return back()->with('error', 'Anda tidak dapat mengubah role admin lain!');
         }
@@ -189,14 +168,10 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'User berhasil diupdate!');
     }
 
-    /**
-     * Upgrade user biasa menjadi mitra (dari halaman Kelola User - users.index)
-     */
     public function upgradeToMitra($id)
     {
         $user = User::findOrFail($id);
         
-        // Update user role
         $user->update([
             'role' => 'mitra',
             'organization' => $user->name . ' Organization'
@@ -205,14 +180,10 @@ class UserController extends Controller
         return back()->with('success', 'User ' . $user->name . ' berhasil diupgrade menjadi mitra!');
     }
 
-    /**
-     * Downgrade mitra menjadi user biasa (dari halaman Kelola User - users.index)
-     */
     public function downgradeToUser($id)
     {
         $user = User::findOrFail($id);
         
-        // Update user role
         $user->update([
             'role' => 'user',
             'organization' => null
@@ -225,7 +196,6 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         
-        // CEK: Gabisa jadikan admin jika sudah admin
         if ($user->role === 'admin') {
             return back()->with('error', 'User sudah menjadi admin!');
         }
@@ -243,12 +213,10 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $currentUser = auth()->user();
         
-        // CEK: Gabisa remove admin diri sendiri
         if ($user->id === $currentUser->id) {
             return back()->with('error', 'Tidak bisa menghapus role admin sendiri!');
         }
 
-        // CEK: Pastikan yang di-remove memang admin
         if ($user->role !== 'admin') {
             return back()->with('error', 'User ini bukan admin!');
         }
@@ -266,22 +234,18 @@ class UserController extends Controller
         $userToDelete = User::findOrFail($id);
         $currentUser = auth()->user();
 
-        // 1. CEK: Gabisa hapus diri sendiri
         if ($userToDelete->id === $currentUser->id) {
             return back()->with('error', 'Anda tidak dapat menghapus akun sendiri!');
         }
 
-        // 2. CEK: Admin gabisa hapus admin lain
         if ($userToDelete->role === 'admin') {
             return back()->with('error', 'Anda tidak dapat menghapus admin!');
         }
 
-        // 3. CEK: Jika mitra punya lomba
         if ($userToDelete->role === 'mitra' && $userToDelete->competitions()->exists()) {
             return back()->with('error', 'Tidak dapat menghapus mitra yang memiliki lomba!');
         }
 
-        // 4. CEK: Jika user punya riwayat pendaftaran
         if ($userToDelete->registrations()->exists()) {
             return back()->with('error', 'Tidak dapat menghapus user yang memiliki riwayat pendaftaran!');
         }

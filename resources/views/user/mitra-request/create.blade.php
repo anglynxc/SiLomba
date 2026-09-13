@@ -1,7 +1,7 @@
 {{-- resources/views/user/mitra-request/create.blade.php --}}
 @extends('layouts.user')
 
-@section('title', 'Ajukan Jadi Mitra - siLomba')
+@section('title', 'Ajukan Jadi Mitra - SiLomba')
 
 @section('content')
 <div class="max-w-2xl mx-auto">
@@ -9,13 +9,7 @@
         <h1 class="text-2xl font-bold text-gray-800 mb-2">Ajukan Jadi Mitra</h1>
         <p class="text-gray-600 mb-6">Isi form di bawah ini untuk mengajukan diri menjadi mitra penyelenggara lomba.</p>
         
-        <!-- Debug Info -->
-        <div class="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-            <p class="text-yellow-700 text-sm">
-                <i class="fas fa-bug mr-2"></i>
-                Mode Debug: Form sederhana untuk testing
-            </p>
-        </div>
+     
         
         <!-- Error Messages -->
         @if ($errors->any())

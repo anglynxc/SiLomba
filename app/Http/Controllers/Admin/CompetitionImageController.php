@@ -7,17 +7,14 @@ use App\Models\Competition;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Cloudinary\Cloudinary;
+use Illuminate\Support\Facades\Log;
 
 class CompetitionImageController extends Controller
 {
-    /**
-     * Upload vertical poster untuk kompetisi
-     * Ukuran: 600x800px (3:4 ratio)
-     */
     public function uploadVerticalPoster(Request $request, Competition $competition)
     {
         $validator = Validator::make($request->all(), [
-            'vertical_poster' => 'required|image|mimes:jpeg,png,jpg|max:5120', // 5MB
+            'vertical_poster' => 'required|image|mimes:jpeg,png,jpg|max:5120',
         ], [
             'vertical_poster.required' => 'Pilih file poster terlebih dahulu',
             'vertical_poster.image' => 'File harus berupa gambar',
@@ -41,7 +38,6 @@ class CompetitionImageController extends Controller
             $cloudinary = new Cloudinary($cloudinaryUrl);
             $file = $request->file('vertical_poster');
 
-            // Upload ke Cloudinary dengan transformation untuk vertical poster
             $uploadResult = $cloudinary->uploadApi()->upload(
                 $file->getRealPath(),
                 [
@@ -57,10 +53,8 @@ class CompetitionImageController extends Controller
                 ]
             );
 
-            // Hapus vertical poster lama jika ada
             $this->deleteOldVerticalPoster($competition);
 
-            // Simpan URL ke database
             $competition->vertical_poster = $uploadResult['secure_url'];
             $competition->save();
 
@@ -71,7 +65,7 @@ class CompetitionImageController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Vertical poster upload error: ' . $e->getMessage());
+            Log::error('Vertical poster upload error: ' . $e->getMessage());
             
             return response()->json([
                 'success' => false,
@@ -80,15 +74,11 @@ class CompetitionImageController extends Controller
         }
     }
 
-    /**
-     * Upload multiple images untuk homepage slider
-     * PERBAIKAN: ganti 'home_slider_images' menjadi 'slider_images'
-     */
     public function uploadSliderImages(Request $request, Competition $competition)
     {
         $validator = Validator::make($request->all(), [
             'slider_images' => 'required|array|min:1|max:5',
-            'slider_images.*' => 'image|mimes:jpeg,png,jpg|max:5120', // 5MB per image
+            'slider_images.*' => 'image|mimes:jpeg,png,jpg|max:5120',
         ], [
             'slider_images.required' => 'Pilih minimal 1 gambar',
             'slider_images.min' => 'Pilih minimal 1 gambar',
@@ -133,7 +123,6 @@ class CompetitionImageController extends Controller
                 $uploadedUrls[] = $uploadResult['secure_url'];
             }
 
-            // PERBAIKAN: ganti 'home_slider_images' menjadi 'slider_images'
             $currentSlider = $competition->slider_images ?? [];
             $competition->slider_images = array_merge($currentSlider, $uploadedUrls);
             $competition->save();
@@ -145,7 +134,7 @@ class CompetitionImageController extends Controller
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Slider images upload error: ' . $e->getMessage());
+            Log::error('Slider images upload error: ' . $e->getMessage());
             
             return response()->json([
                 'success' => false,
@@ -154,21 +143,16 @@ class CompetitionImageController extends Controller
         }
     }
 
-    /**
-     * Hapus vertical poster lama
-     */
     private function deleteOldVerticalPoster(Competition $competition)
     {
         if (!$competition->vertical_poster) return;
         
         try {
-            // Hanya hapus jika dari Cloudinary
             if (str_contains($competition->vertical_poster, 'res.cloudinary.com')) {
                 $cloudinaryUrl = env('CLOUDINARY_URL');
                 if ($cloudinaryUrl) {
                     $cloudinary = new Cloudinary($cloudinaryUrl);
                     
-                    // Extract public_id dari URL
                     $publicId = $this->extractPublicId($competition->vertical_poster);
                     if ($publicId) {
                         $cloudinary->uploadApi()->destroy($publicId);
@@ -176,14 +160,10 @@ class CompetitionImageController extends Controller
                 }
             }
         } catch (\Exception $e) {
-            \Log::warning('Failed to delete old vertical poster: ' . $e->getMessage());
+            Log::warning('Failed to delete old vertical poster: ' . $e->getMessage());
         }
     }
 
-    /**
-     * Hapus gambar dari slider
-     * PERBAIKAN: ganti removeFromHomeSlider menjadi removeFromSlider
-     */
     public function removeSliderImage(Request $request, Competition $competition)
     {
         $request->validate([
@@ -191,7 +171,6 @@ class CompetitionImageController extends Controller
         ]);
 
         try {
-            // PERBAIKAN: ganti removeFromHomeSlider menjadi removeFromSlider
             $removed = $competition->removeFromSlider($request->index);
             
             if ($removed) {
@@ -207,7 +186,7 @@ class CompetitionImageController extends Controller
             }
 
         } catch (\Exception $e) {
-            \Log::error('Remove slider image error: ' . $e->getMessage());
+            Log::error('Remove slider image error: ' . $e->getMessage());
             
             return response()->json([
                 'success' => false,
@@ -216,9 +195,6 @@ class CompetitionImageController extends Controller
         }
     }
 
-    /**
-     * Extract public_id dari Cloudinary URL
-     */
     private function extractPublicId($url)
     {
         $pattern = '/upload\/(?:v\d+\/)?(.+?)\.(?:jpg|jpeg|png|gif|webp)$/i';

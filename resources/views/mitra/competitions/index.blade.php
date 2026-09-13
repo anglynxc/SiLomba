@@ -114,19 +114,27 @@
                                     {{ $competition->participants_count }} / 
                                     {{ $competition->max_participants ?? '∞' }}
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex space-x-2">
+                                        <!-- EDIT BUTTON -->
                                         <a href="{{ route('mitra.competitions.edit', $competition->id) }}" 
-                                           class="text-indigo-600 hover:text-indigo-900">
+                                           class="inline-flex items-center px-3 py-1.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-md text-xs font-medium hover:bg-blue-100 hover:border-blue-300 transition duration-150 ease-in-out">
+                                            <i class="fas fa-edit mr-1"></i>
                                             Edit
                                         </a>
+                                      
+                                        
                                         @if($competition->canBeDeleted())
+                                            <!-- DELETE BUTTON -->
                                             <form action="{{ route('mitra.competitions.destroy', $competition->id) }}" 
                                                   method="POST" 
-                                                  onsubmit="return confirm('Yakin ingin menghapus lomba ini?')">
+                                                  onsubmit="return confirm('Yakin ingin menghapus lomba ini?')"
+                                                  class="inline">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-red-600 hover:text-red-900">
+                                                <button type="submit" 
+                                                        class="inline-flex items-center px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 rounded-md text-xs font-medium hover:bg-red-100 hover:border-red-300 transition duration-150 ease-in-out">
+                                                    <i class="fas fa-trash mr-1"></i>
                                                     Hapus
                                                 </button>
                                             </form>
@@ -138,6 +146,13 @@
                     </tbody>
                 </table>
             </div>
+            
+            <!-- Pagination -->
+            @if($competitions->hasPages())
+            <div class="px-6 py-4 border-t border-gray-200">
+                {{ $competitions->links() }}
+            </div>
+            @endif
         @else
             <div class="text-center py-12">
                 <h3 class="text-lg font-medium text-gray-900 mb-2">Belum ada lomba</h3>
